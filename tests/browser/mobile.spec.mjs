@@ -54,6 +54,12 @@ for (const width of [375, 390, 430]) {
     expect(time.height).toBeLessThanOrEqual(28);
     const body = await page.locator('[data-stop="shinkansen"] .stop-body').boundingBox();
     expect(body.width).toBeGreaterThanOrEqual(width - 84);
+    const offsets = await page.locator('.train-times').evaluateAll(rows => rows.map(row => {
+      const parent = row.getBoundingClientRect();
+      const duration = row.querySelector('.train-duration').getBoundingClientRect();
+      return Math.abs(duration.left + duration.width / 2 - parent.left - parent.width / 2);
+    }));
+    for (const offset of offsets) expect(offset).toBeLessThanOrEqual(1);
   });
 }
 
