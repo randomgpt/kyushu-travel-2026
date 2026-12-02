@@ -7,6 +7,30 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
 
+test('车次卡按出发、耗时、到达组织，保留三班参考信息', () => {
+  const dom = new JSDOM(html);
+  const rows = [...dom.window.document.querySelectorAll('.train-row')];
+  assert.equal(rows.length, 3);
+  const reference = [
+    ['SAKURA 749', '12:01', '13:43', '1 小时 42 分', '早一班'],
+    ['MIZUHO 607', '12:24', '13:50', '1 小时 26 分', '参考目标'],
+    ['SAKURA 751', '13:01', '14:34', '1 小时 33 分', '备用']
+  ];
+  rows.forEach((row, index) => {
+    const times = [...row.querySelectorAll('time')];
+    assert.equal(times.length, 2, '每班车需分别标出出发与到达时间');
+    const [name, departure, arrival, duration, tag] = reference[index];
+    assert.equal(times[0].textContent, departure);
+    assert.equal(times[1].textContent, arrival);
+    assert.equal(times[0].dateTime, `2026-12-06T${departure}:00+09:00`);
+    assert.equal(times[1].dateTime, `2026-12-06T${arrival}:00+09:00`);
+    assert.ok(row.textContent.includes(name));
+    assert.ok(row.textContent.includes(duration));
+    assert.equal(row.querySelector('.train-tag').textContent, tag);
+  });
+  dom.window.close();
+});
+
 test('手机攻略保留三张内嵌 WebP 照片且首次下载量受控', () => {
   const dom = new JSDOM(html);
   const photos = [...dom.window.document.querySelectorAll('.photo-collage img')];
