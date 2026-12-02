@@ -1,5 +1,25 @@
 import { test, expect } from '@playwright/test';
 
+for (const width of [375, 390, 430]) {
+  test(`${width}px 手机首屏标题紧凑，照片不被松散文字推离首屏`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const layout = await page.evaluate(() => {
+      const title = document.querySelector('#hero-title');
+      const style = getComputedStyle(title);
+      return {
+        titleHeight: title.getBoundingClientRect().height,
+        fontSize: parseFloat(style.fontSize),
+        letterSpacing: parseFloat(style.letterSpacing) || 0,
+        photoTop: document.querySelector('.photo-collage').getBoundingClientRect().top
+      };
+    });
+    expect(layout.titleHeight / layout.fontSize).toBeLessThanOrEqual(2.85);
+    expect(layout.letterSpacing / layout.fontSize).toBeLessThanOrEqual(.03);
+    expect(layout.photoTop).toBeLessThanOrEqual(320);
+  });
+}
+
 test('离线打开下载的 HTML 仍能显示所有照片并切换路线', async ({ page }) => {
   await page.context().setOffline(true);
   await page.setViewportSize({ width: 390, height: 844 });
