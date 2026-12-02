@@ -1,29 +1,32 @@
 [
   {
-    "file": "sakurajima.jpg",
+    "file": "sakurajima.webp",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Sakurajima_from_the_Port_of_Kagoshima.jpg/1280px-Sakurajima_from_the_Port_of_Kagoshima.jpg",
     "author": "Immanuelle",
     "title": "Sakurajima from the Port of Kagoshima",
     "source": "https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "缩放至宽 960px，转为 WebP（quality 68），移除 metadata；页面按版式裁切显示。"
   },
   {
-    "file": "senganen.jpg",
+    "file": "senganen.webp",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Sengan-en_4.jpg/960px-Sengan-en_4.jpg",
     "author": "Christophe95",
     "title": "Sengan-en 4",
     "source": "https://commons.wikimedia.org/wiki/File:Sengan-en_4.jpg",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "缩放至宽 640px，转为 WebP（quality 68），移除 metadata；页面按版式裁切显示。"
   },
   {
-    "file": "tenmonkan.jpg",
+    "file": "tenmonkan.webp",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Tenmonkan_at_Night.jpg/960px-Tenmonkan_at_Night.jpg",
     "author": "Odyssey",
     "title": "Tenmonkan at Night",
     "source": "https://commons.wikimedia.org/wiki/File:Tenmonkan_at_Night.jpg",
     "license": "CC BY-SA 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "modifications": "缩放至宽 640px，转为 WebP（quality 68），移除 metadata；页面按版式裁切显示。"
   }
 ]

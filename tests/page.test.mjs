@@ -1,10 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
+
+test('手机攻略保留三张内嵌 WebP 照片且首次下载量受控', () => {
+  const dom = new JSDOM(html);
+  const photos = [...dom.window.document.querySelectorAll('.photo-collage img')];
+  assert.equal(photos.length, 3);
+  for (const photo of photos) {
+    assert.ok(photo.src.startsWith('data:image/webp;base64,'), '照片应使用 WebP 编码');
+    const bytes = Buffer.from(photo.src.split(',')[1], 'base64');
+    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+  }
+  assert.ok(Buffer.byteLength(html) <= 350_000, '单文件 HTML 应小于 350 KB');
+  assert.ok(gzipSync(html).byteLength <= 250_000, 'gzip 下载量应小于 250 KB');
+  dom.window.close();
+});
 
 function openPage({ saved, blocked = false, readBlocked = false, url = 'https://randomgpt.github.io/kyushu-travel-2026/' } = {}) {
   const errors = [];

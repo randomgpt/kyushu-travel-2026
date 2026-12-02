@@ -6,6 +6,9 @@ test('离线打开下载的 HTML 仍能显示所有照片并切换路线', async
   await page.goto(new URL('../../dist/index.html', import.meta.url).href);
   await expect(page.locator('.photo-collage img')).toHaveCount(3);
   expect(await page.locator('.photo-collage img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
+  expect(await page.locator('.photo-collage img').evaluateAll(images => images.every(image =>
+    Number(image.getAttribute('width')) === image.naturalWidth && Number(image.getAttribute('height')) === image.naturalHeight
+  ))).toBe(true);
   await page.locator('[data-mode="late"]').click();
   await expect(page.locator('[data-stop="tenmonkan"] .stop-number')).toHaveText('06');
   await expect(page.locator('[data-route="late"]')).toBeVisible();
