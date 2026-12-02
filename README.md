@@ -28,6 +28,8 @@ npm run preview
 
 照片来自 Wikimedia Commons，原始信息与许可记录在 `src/assets/credits.json`，网页底部也提供署名、来源和许可证链接。设计参考 PULCO STUDIO 的地域观光页面与旅色的行程结构，页面代码独立实现。
 
+三张照片已缩放并转换为 WebP，共约 180 KB（原 JPEG 共约 788 KB）。仍内嵌在 HTML 中，下载离线版不需要另外保存图片。樱岛宽 960px，庭园和街景宽 640px；转换使用 `cwebp -q 68 -m 6 -metadata none -resize <宽度> 0 原图.jpg -o 图片.webp`。原图来源保留在素材记录中，日常构建不需要图片编码工具。
+
 ## 发布
 
 唯一仓库：`randomgpt/kyushu-travel-2026`。仓库和 GitHub Pages 公开访问。
