@@ -7,6 +7,46 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
 
+test('12:00到博多仍需取票时明确改看后续车，站内准备时间前后一致', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const guide = doc.querySelector('#hakata-to-kagoshima');
+  assert.ok(guide);
+  assert.match(guide.querySelector('.travel-summary').textContent, /12:00.*取票.*13:01/);
+  assert.match(doc.querySelector('[data-stop="hakata"] .stop-body').textContent, /45—60分钟/);
+  assert.match(doc.querySelector('[data-stop="shinkansen"] .transfer-note').textContent, /45—60分钟/);
+  assert.doesNotMatch(doc.querySelector('#itinerary').textContent, /20—40分钟/);
+  dom.window.close();
+});
+
+test('机场交通在无JS时也提供中文操作、付款和换乘步骤', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const airport = doc.querySelector('#airport-to-hakata');
+  assert.ok(airport, '机场至博多应有站内中文指南');
+  assert.equal(airport.closest('[hidden], details:not([open])'), null);
+  assert.ok(airport.querySelectorAll('.travel-steps > li').length >= 5);
+  for (const word of ['国际航站楼', '5号', '国内航站楼', 'K13', 'K12', 'K11', '¥260', '¥520', '出闸']) assert.ok(airport.textContent.includes(word), word);
+  const bus = doc.querySelector('#airport-bus');
+  assert.ok(bus);
+  for (const word of ['6、7', '筑紫口', '无现金', '前门', '¥380']) assert.ok(bus.textContent.includes(word), word);
+  assert.equal(doc.querySelectorAll('#transport iframe, #transport script[src]').length, 0);
+  dom.window.close();
+});
+
+test('尚未预订的赠票准备与新干线取票乘车分开，QR票不能和兑换码混用', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const booking = doc.querySelector('#before-travel');
+  const train = doc.querySelector('#hakata-to-kagoshima');
+  assert.ok(booking && train, '预订准备与当天操作应各有入口');
+  for (const word of ['2名成人', '优惠码', '两张', '未核实']) assert.ok(booking.textContent.includes(word), word);
+  assert.ok(train.querySelectorAll('.travel-steps > li').length >= 6);
+  for (const word of ['QR-Ticket', '兑换凭证', 'JR九州', 'JR西日本', '站台', '号車', '鹿儿岛中央', '出站']) assert.ok(train.textContent.includes(word), word);
+  for (const link of doc.querySelectorAll('.transport-jumps a')) assert.ok(doc.querySelector(link.getAttribute('href')), link.href);
+  dom.window.close();
+});
+
 test('车次卡按出发、耗时、到达组织，保留三班参考信息', () => {
   const dom = new JSDOM(html);
   const rows = [...dom.window.document.querySelectorAll('.train-row')];

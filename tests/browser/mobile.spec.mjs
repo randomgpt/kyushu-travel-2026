@@ -1,5 +1,33 @@
 import { test, expect } from '@playwright/test';
 
+for (const width of [320, 390]) {
+  test(`${width}px 交通导航可在页面内读完两段中文操作并展开巴士备选`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('.bottom-nav a[href="#transport"]').click();
+    await page.locator('.transport-jumps a[href="#airport-to-hakata"]').click();
+    await expect(page.locator('#airport-to-hakata > .travel-steps')).toBeVisible();
+    await page.locator('#airport-bus summary').click();
+    await expect(page.locator('#airport-bus .travel-steps')).toBeVisible();
+    await page.locator('.transport-jumps a[href="#hakata-to-kagoshima"]').click();
+    await expect(page.locator('#hakata-to-kagoshima .travel-steps')).toBeVisible();
+    await expect(page.locator('#hakata-to-kagoshima')).toContainText('QR-Ticket');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
+test('下载的单文件断网时仍能展开交通步骤，官方外链不承担基础说明', async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(new URL('../../dist/index.html', import.meta.url).href);
+  await expect(page.locator('#airport-to-hakata')).toContainText('¥260');
+  await page.locator('#airport-bus summary').click();
+  await expect(page.locator('#airport-bus .travel-steps')).toBeVisible();
+  await expect(page.locator('#hakata-to-kagoshima')).toContainText('站台');
+  await expect(page.locator('#before-travel')).toContainText('优惠码');
+});
+
 test('320px 将行程标签和车次文字放大至200%后仍不相交或越界', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto('/');
