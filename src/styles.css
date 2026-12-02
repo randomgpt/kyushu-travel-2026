@@ -126,6 +126,44 @@ summary { cursor: pointer; }
 .target-train { margin-inline: -10px; padding-inline: 10px; background: var(--pale); border-top-color: transparent; }
 .target-train .train-tag { color: var(--blue); }
 .rail-footnote { border-top: 1px solid var(--line); padding-top: 13px; font-size: 12px; line-height: 1.9; color: var(--muted); }
+.transport-intro { font-size: 14px; line-height: 1.85; color: var(--muted); }
+.transport-jumps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.transport-jumps a { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 3px; color: var(--blue); font-size: 12px; line-height: 1.6; text-decoration: none; }
+.travel-panel { padding-top: 24px; margin-top: 26px; border-top: 1px solid var(--line); scroll-margin-top: 24px; }
+.travel-heading > p { font-size: 11px; line-height: 1.6; letter-spacing: .08em; color: var(--blue); }
+.travel-heading h3 { margin-top: 7px; font-size: 19px; line-height: 1.5; font-weight: 600; letter-spacing: .015em; }
+.travel-route { margin-top: 16px; padding: 12px; background: var(--pale); color: var(--blue); font-size: 12px; line-height: 1.85; }
+.travel-summary { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.85; }
+.travel-steps { padding: 0; margin: 8px 0 0; list-style: none; counter-reset: travel-step; }
+.travel-steps > li { position: relative; padding: 18px 0 18px 29px; border-bottom: 1px solid #edf1f4; counter-increment: travel-step; }
+.travel-steps > li::before { content: counter(travel-step, decimal-leading-zero); position: absolute; left: 0; top: 21px; color: #7d9bad; font-size: 11px; line-height: 1.7; font-variant-numeric: tabular-nums; }
+.travel-steps > li:last-child { border-bottom: 0; }
+.travel-steps > li > strong { display: block; color: var(--ink); font-size: 14px; line-height: 1.75; font-weight: 550; }
+.travel-steps p { margin-top: 8px; font-size: 14px; line-height: 1.85; letter-spacing: 0; }
+.travel-steps p + p { margin-top: 10px; }
+.travel-steps b { font-weight: 500; }
+.travel-steps code { font-size: 12px; overflow-wrap: anywhere; }
+.travel-callout { margin-top: 14px; padding: 15px; background: #f5f8fa; border-radius: 3px; }
+.travel-callout > strong { display: block; font-size: 13px; line-height: 1.7; font-weight: 550; }
+.travel-callout p { margin-top: 8px; font-size: 12px; line-height: 1.85; color: #627887; }
+.travel-callout .travel-question { padding-top: 12px; margin-top: 12px; border-top: 1px solid #dfe8ee; color: var(--ink); }
+.travel-phrase { padding: 14px 0 0; margin-top: 10px; border-top: 1px solid var(--line); }
+.travel-phrase > p:first-child { font-size: 11px; color: var(--muted); }
+.travel-phrase [lang="ja"] { margin-top: 8px; font-size: 13px; line-height: 1.9; user-select: text; }
+.travel-phrase small { display: block; margin-top: 6px; font-size: 11px; line-height: 1.8; color: var(--muted); }
+.travel-alternative { margin-top: 20px; border: 1px solid var(--line); border-radius: 3px; scroll-margin-top: 24px; }
+.travel-alternative > summary { position: relative; min-height: 50px; padding: 14px 34px 14px 13px; font-size: 13px; line-height: 1.7; color: var(--blue); list-style: none; }
+.travel-alternative > summary::-webkit-details-marker { display: none; }
+.travel-alternative > summary::after { content: "+"; position: absolute; right: 13px; top: 12px; font-size: 19px; color: #7d9bad; }
+.travel-alternative[open] > summary::after { content: "−"; }
+.travel-alternative-body { padding: 0 13px 10px; }
+.travel-alternative-body > p { font-size: 12px; line-height: 1.85; color: var(--muted); }
+.ticket-options { display: grid; gap: 10px; margin-top: 14px; }
+.ticket-option { padding: 14px; border: 1px solid var(--line); border-radius: 3px; background: #fafcfd; }
+.ticket-option h4 { margin: 0; font-size: 13px; line-height: 1.7; font-weight: 550; color: var(--blue); }
+.ticket-option p { margin-top: 8px; font-size: 13px; line-height: 1.85; }
+.travel-verified { margin-top: 20px; font-size: 11px; line-height: 1.8; color: var(--muted); }
+.train-reference-heading { margin: 32px 0 16px; font-size: 19px; line-height: 1.5; font-weight: 600; scroll-margin-top: 24px; }
 .notice-card { border: 1px solid #eadbc0; margin-top: 15px; background: #fffcf6; border-radius: 4px; }
 .notice-card summary { display: flex; align-items: center; gap: 11px; padding: 15px; list-style: none; }
 .notice-icon { display: grid; place-items: center; width: 21px; height: 21px; border: 1px solid #8b6a36; border-radius: 50%; font-size: 13px; color: #8b6a36; flex-shrink: 0; }
