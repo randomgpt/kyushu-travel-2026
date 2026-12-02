@@ -1,4 +1,5 @@
 import { CHECKLIST_IDS, readState, writeState, setMode, toggleCheck } from './model.mjs';
+import { getRouteStops } from './route.mjs';
 
 let storage;
 try { storage = window.localStorage; } catch { storage = null; }
@@ -14,14 +15,39 @@ const notes = {
   normal: '争取 15:30 前进入仙岩园，留出至少 1.5 小时慢慢逛。',
   late: '若 15:30 前无法进入仙岩园，就改去城山展望台。日落约 17:15，争取 16:00—16:30 到达。'
 };
+const DINNER_TRANSFERS = {
+  normal: ['御楼门 → 天文馆', '步行约10—15分钟；若直接从仙岩园出发，CityView车程约23分钟，候车另计'],
+  late: ['城山 → 天文馆', 'CityView环线车程约48分钟，会绕经仙岩园；候车与站台步行另计。也可现场打车，向司机确认耗时，晚餐按抵达时间顺延。']
+};
+
+function renderDinnerTransfer() {
+  const [title, detail] = DINNER_TRANSFERS[state.mode];
+  const description = document.createElement('span');
+  description.textContent = detail;
+  document.querySelector('[data-dinner-transfer]').replaceChildren(document.createTextNode(title), description);
+}
 
 function render() {
   routeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
   routeSections.forEach(section => { section.hidden = section.dataset.route !== state.mode; });
   checkboxes.forEach(input => { input.checked = state.checked.includes(input.dataset.check); });
   document.querySelector('[data-mode-note]').textContent = notes[state.mode];
+  renderDinnerTransfer();
   document.querySelector('[data-progress]').textContent = `${state.checked.length} / ${CHECKLIST_IDS.length}`;
   document.querySelector('progress').value = state.checked.length;
+  const routeSummary = document.querySelector('[data-route-summary]');
+  const stops = getRouteStops(state.mode);
+  routeSummary.replaceChildren(...stops.map(stop => {
+    document.querySelector(`[data-stop="${stop.id}"] .stop-number`).textContent = stop.number;
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.href = `#stop-${stop.id}`;
+    const number = document.createElement('span');
+    number.textContent = stop.number;
+    link.append(number, document.createTextNode(stop.label));
+    item.append(link);
+    return item;
+  }));
   const saved = writeState(storage, state);
   storageNote.textContent = saved
     ? '已自动保存在当前浏览器；两个人的设备各自记录，不会互相同步。'

@@ -95,7 +95,13 @@ test('读取失败但写入可用时不覆盖已有记录，切换只在内存�
 
 test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚本图片', () => {
   const { dom, doc } = openPage({ url: 'file:///travel/index.html' });
-  assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"], img[src]').length, 0);
+  assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"]').length, 0);
+  const photos = [...doc.querySelectorAll('img')];
+  assert.ok(photos.length >= 3, '观光手册应包含鹿儿岛实景照片');
+  for (const photo of photos) {
+    assert.match(photo.src, /^data:image\/(jpeg|webp);base64,/);
+    assert.ok(photo.alt.length > 3);
+  }
   assert.equal(doc.querySelectorAll('[data-check]').length, 6);
   for (const link of doc.querySelectorAll('a[href^="#"]')) {
     assert.ok(doc.querySelector(link.getAttribute('href')), `缺失目标 ${link.href}`);
@@ -110,6 +116,22 @@ test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚�
   dom.window.close();
 });
 
+test('站点编号、路线索引与晚到切换保持一致，交通注释紧贴行程', () => {
+  const { dom, doc } = openPage();
+  const numbers = () => [...doc.querySelectorAll('.stop')]
+    .filter(stop => !stop.closest('[hidden]'))
+    .map(stop => stop.querySelector('.stop-number').textContent);
+  assert.deepEqual(numbers(), ['01', '02', '03', '04', '05', '06', '07']);
+  assert.equal(doc.querySelectorAll('[data-route-summary] a').length, 7);
+  assert.match(doc.querySelector('[data-stop="hakata"] .transfer-note').textContent, /机场.*博多/);
+  doc.querySelector('[data-mode="late"]').click();
+  assert.deepEqual(numbers(), ['01', '02', '03', '04', '05', '06']);
+  assert.equal(doc.querySelectorAll('[data-route-summary] a').length, 6);
+  assert.match(doc.querySelector('[data-route-summary]').textContent, /城山/);
+  assert.doesNotMatch(doc.querySelector('[data-route-summary]').textContent, /仙岩园/);
+  dom.window.close();
+});
+
 test('无 JavaScript 时正常路线仍完整，交互切换不会露出失效控件', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
@@ -118,5 +140,19 @@ test('无 JavaScript 时正常路线仍完整，交互切换不会露出失效�
   assert.equal(doc.querySelector('[data-route-controls]').hidden, true);
   assert.match(doc.querySelector('#itinerary').textContent, /仙岩园/);
   assert.match(doc.querySelector('#transport').textContent, /12:24/);
+  dom.window.close();
+});
+
+test('晚餐前的交通方式与参考耗时随路线切换，已知路段有可执行说明', () => {
+  const { dom, doc } = openPage();
+  const dinner = () => doc.querySelector('[data-dinner-transfer]').textContent;
+  assert.match(dinner(), /御楼门.*天文馆/);
+  assert.match(dinner(), /步行约10—15分钟/);
+  assert.match(doc.querySelector('[data-stop="goromon"] .transfer-note').textContent, /JR.*步行/);
+  doc.querySelector('[data-mode="late"]').click();
+  assert.match(dinner(), /城山.*天文馆/);
+  assert.match(dinner(), /CityView.*约48分钟/);
+  assert.doesNotMatch(dinner(), /御楼门/);
+  assert.match(doc.querySelector('[data-stop="shiroyama"] .transfer-note').textContent, /天文馆.*约15分钟/);
   dom.window.close();
 });
