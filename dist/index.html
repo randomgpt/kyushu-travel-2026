@@ -44,6 +44,7 @@ img { max-width: 100%; }
 .header-nav a { padding-block: 10px; font-size: 14px; text-decoration: none; }
 .header-date { font-size: 14px; color: var(--blue); text-align: right; white-space: nowrap; }
 .header-date small { display: block; color: var(--muted); font-size: 12px; }
+.day-link { display: flex; flex-direction: column; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; }
 .hero { max-width: 1168px; margin: 0 auto; padding: 38px 24px 0; }
 .hero-copy { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 26px; }
 .eyebrow { color: var(--blue); font-size: 13px; font-weight: 550; letter-spacing: .1em; line-height: 1.7; }
@@ -415,6 +416,7 @@ progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-pr
   .stop, .place-card, .rail-card, .budget-section { break-inside: avoid; }
   .site-footer { padding-bottom: 0; }
 }
+
 </style>
 </head>
 <body>
@@ -422,7 +424,7 @@ progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-pr
   <header class="site-header">
     <a class="brand" href="#top" aria-label="九州旅行案内，回到顶部"><span class="brand-mark" aria-hidden="true">九州</span><span>旅行案内<small>2026年冬の旅</small></span></a>
     <nav class="header-nav" aria-label="快捷导航"><a href="#itinerary">当天行程</a><a href="#transport">交通</a><a href="#checklist">出发准备</a></nav>
-    <span class="header-date">12月6日（日）<small>第一天 · 鹿儿岛</small></span>
+    <a class="header-date day-link" href="./day-two.html" aria-label="打开第二天攻略：樱岛至丸尾温泉">第二天 →<small>12月7日 · 樱岛</small></a>
   </header>
 
   <main id="top">
