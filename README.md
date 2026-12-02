@@ -2,6 +2,8 @@
 
 2026 年九州旅行的独立项目，目前包含 12 月 6 日福冈赴鹿儿岛的第一天手机攻略。
 
+手机访问：[打开九州旅行攻略](https://randomgpt.github.io/kyushu-travel-2026/)
+
 ## 使用
 
 - 直接打开 `dist/index.html`；样式、脚本与实景照片全部内联，行程正文和照片可离线查看。
@@ -28,8 +30,8 @@ npm run preview
 
 ## 发布
 
-唯一仓库：`randomgpt/kyushu-travel-2026`。当前为私有，尚未发布。
+唯一仓库：`randomgpt/kyushu-travel-2026`。仓库和 GitHub Pages 公开访问。
 
-已准备 `.github/workflows/pages.yml`：PR 执行检查；合并到 main 后通过全部测试，仅将 `dist/` 发布到 Pages，不部署开发文档和测试文件。需要先在仓库设置中启用 GitHub Actions 作为 Pages 发布来源。免费账号使用 Pages 通常需公开仓库；确认账号支持、可见性和发布授权后执行。
+`.github/workflows/pages.yml` 在 PR 中执行检查；合并到 main 并通过全部测试后，仅将 `dist/` 发布到 Pages，不部署开发文档和测试文件。仓库已启用 GitHub Actions 作为 Pages 发布来源。
 
 行程、赠票规则与参考车次的官方来源已列在网页底部。所有时间为日本时间，车次未预订，酒店尚未确定。
