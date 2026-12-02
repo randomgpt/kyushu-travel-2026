@@ -1,0 +1,122 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { JSDOM, VirtualConsole } from 'jsdom';
+
+const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const key = 'kyushu-2026-12-06:v1';
+
+function openPage({ saved, blocked = false, readBlocked = false, url = 'https://randomgpt.github.io/kyushu-travel-2026/' } = {}) {
+  const errors = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on('jsdomError', error => errors.push(error));
+  const dom = new JSDOM(html, {
+    url, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole,
+    beforeParse(window) {
+      if (blocked) Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });
+      else {
+        if (saved) window.localStorage.setItem(key, saved);
+        if (readBlocked) window.Storage.prototype.getItem = () => { throw new Error('read denied'); };
+      }
+    }
+  });
+  assert.deepEqual(errors, [], '页面不应出现 JavaScript 运行错误');
+  return { dom, doc: dom.window.document, window: dom.window };
+}
+
+test('晚到切换替换下午路线，保留上午与清单，切回不重复', () => {
+  const { dom, doc } = openPage();
+  doc.querySelector('[data-check="hotel"]').click();
+  doc.querySelector('[data-mode="late"]').click();
+  assert.equal(doc.querySelector('[data-mode="late"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(doc.querySelector('[data-route="normal"]').hidden, true);
+  assert.equal(doc.querySelector('[data-route="late"]').hidden, false);
+  assert.match(doc.querySelector('[data-mode-note]').textContent, /15:30/);
+  assert.equal(doc.querySelector('[data-check="hotel"]').checked, true);
+  doc.querySelector('[data-mode="normal"]').click();
+  assert.equal(doc.querySelector('[data-route="normal"]').hidden, false);
+  assert.equal(doc.querySelectorAll('#senganen-stop').length, 1);
+  dom.window.close();
+});
+
+test('路线与六项清单刷新后恢复，进度会随取消更新', () => {
+  const first = openPage();
+  first.doc.querySelector('[data-mode="late"]').click();
+  first.doc.querySelectorAll('[data-check]').forEach(input => input.click());
+  assert.equal(first.doc.querySelector('[data-progress]').textContent, '6 / 6');
+  const second = openPage({ saved: first.window.localStorage.getItem(key) });
+  assert.equal(second.doc.querySelector('[data-route="late"]').hidden, false);
+  assert.equal(second.doc.querySelector('[data-check="tickets"]').checked, true);
+  second.doc.querySelector('[data-check="tickets"]').click();
+  assert.equal(second.doc.querySelector('[data-progress]').textContent, '5 / 6');
+  first.window.close(); second.window.close();
+});
+
+test('存储损坏会恢复，存储受限仍能切换勾选并如实提示', () => {
+  const corrupt = openPage({ saved: '{oops' });
+  assert.equal(corrupt.doc.querySelector('[data-progress]').textContent, '0 / 6');
+  corrupt.window.close();
+  const { dom, doc } = openPage({ blocked: true });
+  doc.querySelector('[data-check="maps"]').click();
+  doc.querySelector('[data-mode="late"]').click();
+  assert.equal(doc.querySelector('[data-progress]').textContent, '1 / 6');
+  assert.match(doc.querySelector('[data-storage-note]').textContent, /无法保存/);
+  assert.equal(doc.querySelector('[data-route="late"]').hidden, false);
+  dom.window.close();
+});
+
+test('复制失败提供可手动复制的日文名称，成功给出反馈', async () => {
+  const { dom, doc, window } = openPage();
+  const button = doc.querySelector('[data-copy]');
+  button.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const card = button.closest('[data-place]');
+  assert.match(card.querySelector('[data-copy-status]').textContent, /长按/);
+  let copied;
+  Object.defineProperty(window.navigator, 'clipboard', { value: { writeText: async text => { copied = text; } } });
+  button.click();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  assert.equal(copied, '仙巌園');
+  assert.match(card.querySelector('[data-copy-status]').textContent, /已复制/);
+  dom.window.close();
+});
+
+test('读取失败但写入可用时不覆盖已有记录，切换只在内存中进行', () => {
+  const saved = '{"version":1,"mode":"late","checked":["hotel"]}';
+  const { dom, doc, window } = openPage({ saved, readBlocked: true });
+  assert.equal(window.localStorage[key], saved);
+  assert.match(doc.querySelector('[data-storage-note]').textContent, /无法保存/);
+  doc.querySelector('[data-check="maps"]').click();
+  doc.querySelector('[data-mode="late"]').click();
+  assert.equal(window.localStorage[key], saved);
+  assert.equal(doc.querySelector('[data-progress]').textContent, '1 / 6');
+  dom.window.close();
+});
+
+test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚本图片', () => {
+  const { dom, doc } = openPage({ url: 'file:///travel/index.html' });
+  assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"], img[src]').length, 0);
+  assert.equal(doc.querySelectorAll('[data-check]').length, 6);
+  for (const link of doc.querySelectorAll('a[href^="#"]')) {
+    assert.ok(doc.querySelector(link.getAttribute('href')), `缺失目标 ${link.href}`);
+  }
+  for (const link of doc.querySelectorAll('a[target="_blank"]')) {
+    assert.equal(new URL(link.href).protocol, 'https:');
+    assert.match(link.rel, /noopener/);
+  }
+  assert.match(doc.body.textContent, /赠票兑换成功/);
+  assert.match(doc.body.textContent, /日本时间/);
+  assert.match(doc.querySelector('#budget').textContent, /3,200/);
+  dom.window.close();
+});
+
+test('无 JavaScript 时正常路线仍完整，交互切换不会露出失效控件', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  assert.equal(doc.querySelector('[data-route="normal"]').hidden, false);
+  assert.equal(doc.querySelector('[data-route="late"]').hidden, true);
+  assert.equal(doc.querySelector('[data-route-controls]').hidden, true);
+  assert.match(doc.querySelector('#itinerary').textContent, /仙岩园/);
+  assert.match(doc.querySelector('#transport').textContent, /12:24/);
+  dom.window.close();
+});
