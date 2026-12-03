@@ -16,6 +16,10 @@ for (const width of [320, 390, 1280]) {
     expect(picture.native).toBeCloseTo(2, 2);
     expect(picture.displayed).toBeCloseTo(picture.native, 2);
     await expect(img).toHaveAttribute('alt', /熊本熊/);
+    await expect(img).toHaveAttribute('alt', /向导/);
+    await expect(img).toHaveAttribute('alt', /观光列车/);
+    await expect(img).toHaveAttribute('alt', /神宫/);
+    await expect(img).not.toHaveAttribute('alt', /蛋糕|芒果/);
     for (const prefecture of ['福冈', '佐贺', '长崎', '熊本', '大分', '宫崎', '鹿儿岛']) {
       await expect(img).toHaveAttribute('alt', new RegExp(prefecture));
     }
