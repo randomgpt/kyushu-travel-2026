@@ -143,6 +143,21 @@ test('提前购票从首页及清单进入交通说明，电子渠道可访问�
   assert.equal(station.querySelector('[data-copy]').dataset.copy, '霧島神宮駅');
 });
 
+test('易混淆的站点导航直接绑定已核实Google地点，不依赖多候选搜索', t => {
+  const { doc } = openPage(t, { scripts: false });
+  for (const [id, placeId] of [
+    ['place-maruo', 'ChIJg2XecbAbPzURbEAKwV4kbhs'],
+    ['place-access', 'ChIJXV2l1PsbPzURFVzqBrJtTP8'],
+    ['place-miyazaki', 'ChIJk1CxxVy3ODURccuxu1hoxa8']
+  ]) {
+    const url = new URL(doc.querySelector(`#${id} .button-link`).href);
+    assert.equal(url.hostname, 'www.google.com');
+    assert.equal(url.searchParams.get('api'), '1');
+    assert.equal(url.searchParams.get('query_place_id'), placeId, id);
+    assert.ok(url.searchParams.get('query'));
+  }
+});
+
 test('返程巴士从交通进入独立地点卡，定位站点而非园区且提供步行导航', t => {
   const { doc } = openPage(t);
   const entry = doc.querySelector('#farm-return a[href="#place-farm-bus"]');

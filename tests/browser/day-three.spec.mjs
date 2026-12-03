@@ -1,5 +1,23 @@
 import { test, expect } from '@playwright/test';
 
+test('地点按钮弹出导航时保留正确站点ID，原攻略仍停留在地点栏', async ({ page, context }) => {
+  await context.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>导航出口检查</title>' }));
+  await page.goto('/day-three.html#places');
+  for (const [id, placeId] of [
+    ['place-maruo', 'ChIJg2XecbAbPzURbEAKwV4kbhs'],
+    ['place-access', 'ChIJXV2l1PsbPzURFVzqBrJtTP8'],
+    ['place-miyazaki', 'ChIJk1CxxVy3ODURccuxu1hoxa8']
+  ]) {
+    const opened = page.waitForEvent('popup');
+    await page.locator(`#${id} .button-link`).click();
+    const popup = await opened;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(new URL(popup.url()).searchParams.get('query_place_id')).toBe(placeId);
+    await expect(page.locator('[data-guide-panel="places"]')).toBeVisible();
+    await popup.close();
+  }
+});
+
 test('手机返程步骤直达站牌定位卡，断网仍能查看候车方向与时刻', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/day-three.html#farm-return');
