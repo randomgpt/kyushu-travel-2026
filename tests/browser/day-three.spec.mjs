@@ -1,0 +1,89 @@
+import { test, expect } from '@playwright/test';
+
+for (const width of [320, 390, 430, 1280]) {
+  test(`${width}px 第三天四栏目无横向溢出、详情可展开且清单刷新保留`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/day-three.html');
+    for (const panel of ['itinerary', 'transport', 'places', 'checklist']) {
+      await page.locator(`.bottom-nav a[href="#${panel}"]`).click();
+      await expect(page.locator(`[data-guide-panel="${panel}"]`)).toBeVisible();
+      await page.locator(`[data-guide-panel="${panel}"] details`).evaluateAll(items => items.forEach(item => { item.open = true; }));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), panel).toBe(true);
+      const clipped = await page.locator(`[data-guide-panel="${panel}"] .travel-panel, [data-guide-panel="${panel}"] .place-card`)
+        .evaluateAll(items => items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.id));
+      expect(clipped).toEqual([]);
+      const small = await page.locator('.bottom-nav a, .site-header a, .button-link, button[data-copy]').filter({ visible: true })
+        .evaluateAll(items => items.filter(item => { const box = item.getBoundingClientRect(); return box.width < 44 || box.height < 44; }).map(item => item.textContent));
+      expect(small).toEqual([]);
+    }
+    await page.locator('[data-check="pass"]').check();
+    await expect(page.locator('[data-progress]')).toHaveText('1 / 8');
+    await page.reload();
+    await expect(page.locator('[data-check="pass"]')).toBeChecked();
+    expect(errors).toEqual([]);
+  });
+}
+
+test('第三天可从总览与第二天进入，返回后保留第二天车次和清单', async ({ page }) => {
+  await page.goto('/day-two.html#transport');
+  await page.locator('[data-train-option="backup"]').click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await page.locator('[data-check="towel"]').check();
+  await page.getByRole('link', { name: '打开第三天攻略：雾岛至宫崎' }).click();
+  await expect(page).toHaveURL(/day-three.html$/);
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await page.locator('[data-check="pass"]').check();
+  await page.getByRole('link', { name: '返回第二天攻略', exact: true }).click();
+  await page.locator('.bottom-nav a[href="#transport"]').click();
+  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await expect(page.locator('[data-check="towel"]')).toBeChecked();
+  await page.locator('.site-header a[href="./overview.html"]').click();
+  await page.locator('.guide-card[href="./day-three.html"]').click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await expect(page.locator('[data-check="pass"]')).toBeChecked();
+});
+
+test('第三天断网单文件仍能查看交通、跨栏目深链和复制失败提示', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().setOffline(true);
+  await page.goto(new URL('../../dist/day-three.html', import.meta.url).href);
+  await page.locator('#stop-return a[href="#farm-return"]').click();
+  await expect(page.locator('#farm-return')).toBeVisible();
+  await expect(page.locator('#farm-return')).toContainText('13:09');
+  await page.locator('.bottom-nav a[href="#places"]').click();
+  await page.locator('[data-copy]').first().click();
+  await expect(page.locator('[data-copy-status]').first()).toContainText(/已复制|长按/);
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await page.locator('[data-check="walking"]').check();
+  await expect(page.locator('[data-progress]')).toHaveText('1 / 8');
+});
+
+test('第三天320px正文放大仍可读四段交通与寄存信息', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto('/day-three.html#transport');
+  await page.addStyleTag({ content: '.travel-steps p, .stop-body, .place-card p { font-size: 28px; } .connection-table { font-size: 18px; }' });
+  for (const id of ['morning-bus', 'baggage-guide', 'walk-guide', 'farm-return', 'to-miyakonojo', 'to-miyazaki']) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+  }
+});
+
+test('禁用JS后行程、交通、地点、清单均可阅读且原生折叠可用', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4173/day-three.html');
+  await page.locator('.bottom-nav a[href="#transport"]').click();
+  await expect(page.locator('#baggage-guide .travel-steps')).toBeVisible();
+  await expect(page.locator('#to-miyazaki')).toContainText('6880M');
+  await page.locator('.bottom-nav a[href="#places"]').click();
+  await expect(page.locator('#place-baggage')).toBeVisible();
+  await expect(page.locator('[data-copy]').first()).toBeHidden();
+  await page.locator('.bottom-nav a[href="#itinerary"]').click();
+  const details = page.locator('#stop-shrine details');
+  await details.locator('summary').click();
+  await expect(details.locator('.stop-body')).toBeHidden();
+  await context.close();
+});

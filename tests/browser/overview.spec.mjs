@@ -32,8 +32,8 @@ for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/overview.html');
     await expect(page.locator('[data-day]')).toHaveCount(9);
-    await expect(page.locator('.guide-card')).toHaveCount(2);
-    for (const href of ['./index.html', './day-two.html']) {
+    await expect(page.locator('.guide-card')).toHaveCount(3);
+    for (const href of ['./index.html', './day-two.html', './day-three.html']) {
       await page.locator(`.guide-card[href="${href}"]`).click();
       const back = page.locator('.site-header a[href="./overview.html"]');
       await expect(back).toBeVisible();
@@ -53,10 +53,10 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
-test('总览及两天按实际文件名下载后，断网可往返且保留每日清单', async ({ page }, testInfo) => {
+test('总览及三天按实际文件名下载后，断网可往返且保留每日清单', async ({ page }, testInfo) => {
   const folder = testInfo.outputPath('downloads');
   await mkdir(folder, { recursive: true });
-  for (const route of ['overview.html', 'index.html', 'day-two.html']) {
+  for (const route of ['overview.html', 'index.html', 'day-two.html', 'day-three.html']) {
     await page.goto('/' + route);
     const pending = page.waitForEvent('download');
     await page.getByRole('link', { name: '下载离线版 HTML' }).click();
@@ -76,6 +76,12 @@ test('总览及两天按实际文件名下载后，断网可往返且保留每�
   await page.locator('.guide-card[href="./day-two.html"]').click();
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await expect(page.locator('[data-check="towel"]')).toBeChecked();
+  await page.locator('.site-header a[href="./overview.html"]').click();
+  await page.locator('.guide-card[href="./day-three.html"]').click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await page.locator('[data-check="pass"]').check();
+  await page.reload();
+  await expect(page.locator('[data-check="pass"]')).toBeChecked();
 });
 
 test('关闭JS时总览仍可进入每日攻略', async ({ browser }) => {

@@ -12,6 +12,7 @@ await mkdir(new URL('dist/', root), { recursive: true });
 for (const page of [
   { name: 'index', script: 'app', style: '' },
   { name: 'day-two', script: 'day-two', style: 'day-two.css' },
+  { name: 'day-three', script: 'day-three', style: 'day-three.css' },
   { name: 'overview', script: 'overview-app', style: 'overview.css' }
 ]) {
   const [template, pageCss, bundle] = await Promise.all([
