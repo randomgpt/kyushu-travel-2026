@@ -1,0 +1,151 @@
+import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+test('桌面点击交通后，双栏观察回调不能把高亮改回行程', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/day-two.html');
+  const link = page.locator('.bottom-nav a[href="#transport"]');
+  await link.click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page).toHaveURL(/#transport$/);
+  await expect(link).toHaveAttribute('aria-current', 'location', { timeout: 1000 });
+});
+
+test('真实下载的两天HTML按下载文件名保存后，可以断网往返', async ({ page }, testInfo) => {
+  const folder = testInfo.outputPath('downloads');
+  await mkdir(folder, { recursive: true });
+  const saved = [];
+  for (const route of ['/', '/day-two.html']) {
+    await page.goto(route);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('link', { name: '下载离线版 HTML' }).click();
+    const download = await pending;
+    const path = join(folder, download.suggestedFilename());
+    await download.saveAs(path);
+    saved.push(path);
+  }
+  await page.context().setOffline(true);
+  await page.goto(pathToFileURL(saved[1]).href);
+  await page.getByRole('link', { name: '返回第一天攻略', exact: true }).click();
+  await expect(page.locator('#hero-title')).toContainText('福冈', { timeout: 1000 });
+  await page.getByRole('link', { name: '打开第二天攻略：樱岛至丸尾温泉' }).click();
+  await expect(page.locator('#hero-title')).toContainText('丸尾', { timeout: 1000 });
+  await page.locator('[data-train-option="backup"]').click();
+  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+});
+
+for (const width of [320, 390, 430, 1280]) {
+  test(`${width}px 第二天全页可读，切换后备同步余量并保存独立清单`, async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/day-two.html');
+    await page.locator('details').evaluateAll(items => items.forEach(item => { item.open = true; }));
+    for (const id of ['itinerary', 'island', 'places', 'transport', 'island-bus', 'jr-guide', 'maruo-bus', 'hotel-arrival', 'fallback', 'checklist']) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+    }
+    const clipped = await page.locator('.place-card, .rail-card, .checklist-card, .sources, .timetable-wrap, .island-guide, .day-two-assumption').evaluateAll(items =>
+      items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.className)
+    );
+    expect(clipped).toEqual([]);
+    await page.locator('[data-check="towel"]').check();
+    await page.locator('[data-train-option="backup"]').click();
+    await expect(page.locator('[data-train-departure]')).toHaveText('14:31');
+    await expect(page.locator('[data-train-arrival]')).toHaveText('15:20');
+    await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+    await expect(page.locator('#maruo-bus')).toContainText('15:55');
+    await page.reload();
+    await expect(page.locator('[data-check="towel"]')).toBeChecked();
+    await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+    await expect(page.locator('[data-progress]')).toHaveText('1 / 8');
+    expect(errors).toEqual([]);
+  });
+}
+
+test('手机可在两天之间往返，状态互不覆盖，第二天入口有完整触摸范围', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('[data-mode="late"]').click();
+  await page.locator('[data-check="maps"]').check();
+  const dayLink = page.getByRole('link', { name: '打开第二天攻略：樱岛至丸尾温泉' });
+  const box = await dayLink.boundingBox();
+  expect(box.width).toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  await dayLink.click();
+  await expect(page).toHaveURL(/day-two\.html$/);
+  await page.locator('[data-check="towel"]').check();
+  await page.locator('[data-train-option="backup"]').click();
+  await page.getByRole('link', { name: '返回第一天攻略', exact: true }).click();
+  await expect(page.locator('[data-mode="late"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-check="maps"]')).toBeChecked();
+  await dayLink.click();
+  await expect(page.locator('[data-check="towel"]')).toBeChecked();
+  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+});
+
+test('第二天单文件断网可看照片、展开玩法、切换车次与读取交通步骤', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().setOffline(true);
+  await page.goto(new URL('../../dist/day-two.html', import.meta.url).href);
+  expect(await page.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+  await page.locator('.island-options summary').click();
+  await expect(page.locator('.island-options dl')).toBeVisible();
+  await page.locator('[data-train-option="backup"]').click();
+  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+  await expect(page.locator('#island-bus')).toContainText('09:36');
+  await expect(page.locator('#maruo-bus')).toContainText('①');
+  await page.locator('[data-copy]').first().click();
+  await expect(page.locator('[data-copy-status]').first()).toContainText(/已复制|长按/);
+});
+
+test('320px 放大正文到200%仍可阅读车次与表格，下载入口不被底栏挡住', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/day-two.html');
+  await page.locator('details').evaluateAll(items => items.forEach(item => { item.open = true; }));
+  await page.addStyleTag({ content: '.stop-body, .travel-steps p, .island-guide > p, .section-intro { font-size: 26px; } .day-two-table { font-size: 18px; }' });
+  for (const id of ['itinerary', 'island', 'island-bus', 'jr-guide', 'checklist']) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  const download = page.getByRole('link', { name: '下载离线版 HTML' });
+  await download.scrollIntoViewIfNeeded();
+  const box = await download.boundingBox();
+  const nav = await page.locator('.bottom-nav').boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
+  for (const selector of ['.bottom-nav a', '[data-train-option]', '[data-copy]', '.button-link', '.day-link']) {
+    const boxes = await page.locator(selector).evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
+    expect(boxes.every(height => height >= 44), selector).toBe(true);
+  }
+});
+
+test('JS关闭时交通正文和备用方案可见，原生导航与展开仍可用', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4173/day-two.html');
+  await page.locator('.bottom-nav a[href="#transport"]').click();
+  await expect(page.locator('#maruo-bus .travel-steps')).toBeVisible();
+  await expect(page.locator('#fallback')).toContainText('14:31');
+  await expect(page.locator('[data-train-controls]')).toBeHidden();
+  await page.locator('.island-options summary').click();
+  await expect(page.locator('.island-options dl')).toBeVisible();
+  await context.close();
+});
+
+test('键盘可切换后备、还原主线，底栏能跳至岛上玩法', async ({ page }) => {
+  await page.goto('/day-two.html');
+  await page.locator('[data-train-option="backup"]').focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+  await page.locator('[data-train-option="recommended"]').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('[data-train-buffer]')).toHaveText('85分钟');
+  await page.locator('.bottom-nav a[href="#island"]').click();
+  await expect(page).toHaveURL(/#island$/);
+  await expect(page.locator('.bottom-nav a[href="#island"]')).toHaveAttribute('aria-current', 'location');
+});

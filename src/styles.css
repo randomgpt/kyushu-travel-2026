@@ -36,6 +36,7 @@ img { max-width: 100%; }
 .header-nav a { padding-block: 10px; font-size: 14px; text-decoration: none; }
 .header-date { font-size: 14px; color: var(--blue); text-align: right; white-space: nowrap; }
 .header-date small { display: block; color: var(--muted); font-size: 12px; }
+.day-link { display: flex; flex-direction: column; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; }
 .hero { max-width: 1168px; margin: 0 auto; padding: 38px 24px 0; }
 .hero-copy { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 26px; }
 .eyebrow { color: var(--blue); font-size: 13px; font-weight: 550; letter-spacing: .1em; line-height: 1.7; }
