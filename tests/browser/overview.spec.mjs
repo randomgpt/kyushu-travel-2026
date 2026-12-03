@@ -23,9 +23,7 @@ for (const width of [320, 390, 1280]) {
     for (const prefecture of ['福冈', '佐贺', '长崎', '熊本', '大分', '宫崎', '鹿儿岛']) {
       await expect(img).toHaveAttribute('alt', new RegExp(prefecture));
     }
-    const caption = await page.locator('.overview-photo figcaption').boundingBox();
-    const imageBox = await img.boundingBox();
-    expect(caption.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height - 1);
+    await expect(page.locator('.overview-photo figcaption, .overview-credits, .overview-save')).toHaveCount(0);
   });
 }
 

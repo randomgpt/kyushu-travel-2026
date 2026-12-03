@@ -11,7 +11,6 @@ const DAY_TWO_KEY = 'kyushu-2026-12-07:v1';
 const UI_KEY = 'kyushu-guide-ui:v1';
 const DAY_ONE_RECORD = '{"version":1,"mode":"late","checked":["maps"]}';
 const DAY_TWO_RECORD = '{"version":1,"train":"backup","checked":["towel"]}';
-const MOTION_ON = '{"version":1,"motion":true}';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const COMPLETION_MESSAGE = '都齐啦！本熊挥挥旗，咱们出发吧。';
 const COPY_LABEL = '复制日文';
@@ -54,7 +53,6 @@ function fixture(checkIds) {
       <a href="#places">地点</a>
       <a href="#checklist">清单</a>
     </nav>
-    <footer><label><input type="checkbox" data-motion-toggle>轻微动效</label></footer>
   `;
 }
 
@@ -198,29 +196,26 @@ test('静默恢复满格时仍显示完成状态，取消一项后退回欢迎�
   assert.equal(liveText(doc).includes(COMPLETION_MESSAGE), false);
 });
 
-test('缺少 matchMedia 时仍可挂载并操作动效开关', t => {
+test('缺少 matchMedia 时默认开启动效且不写入偏好', t => {
   const { window, doc, errors, readStored } = openPage(t);
   assert.equal(window.matchMedia, undefined);
   mountGuide(doc);
-
-  const toggle = doc.querySelector('[data-motion-toggle]');
-  assert.equal(toggle.checked, true);
-  toggle.click();
-  assert.equal(toggle.checked, false);
-  assert.deepEqual(JSON.parse(readStored(UI_KEY)), { version: 1, motion: false });
+  assert.equal(doc.body.dataset.motion, 'on');
+  assert.equal(readStored(UI_KEY), null);
   assertDailyRecords(readStored);
   assert.deepEqual(errors, []);
 });
 
 const storageCases = [
-  ['偏好不可读', MOTION_ON, 'getItem'],
-  ['偏好不可写', MOTION_ON, 'setItem'],
+  ['偏好不可读', '{"version":1,"motion":false}', 'getItem'],
+  ['偏好不可写', '{"version":1,"motion":false}', 'setItem'],
+  ['旧偏好已关闭', '{"version":1,"motion":false}'],
   ['偏好 JSON 损坏', '{bad'],
   ['偏好版本不兼容', '{"version":2,"motion":true}']
 ];
 
 for (const [label, originalPreference, blockedMethod] of storageCases) {
-  test(`${label}时保留原记录，动效开关仍在当前页生效`, async t => {
+  test(`${label}时保留原记录并默认开启动效`, async t => {
     const { window, doc, errors, readStored } = openPage(t, { preference: originalPreference });
     const scrolls = captureScroll(window);
     if (blockedMethod) {
@@ -231,56 +226,44 @@ for (const [label, originalPreference, blockedMethod] of storageCases) {
     mountGuide(doc);
     assert.equal(readStored(UI_KEY), originalPreference);
 
-    const toggle = doc.querySelector('[data-motion-toggle]');
-    assert.equal(toggle.checked, true);
-    toggle.click();
     await navigate(doc, 'transport');
-
-    assert.equal(toggle.checked, false);
-    assert.equal(requestedSmoothScroll(doc, scrolls), false);
+    assert.equal(doc.body.dataset.motion, 'on');
+    assert.equal(requestedSmoothScroll(doc, scrolls), true);
     assert.equal(readStored(UI_KEY), originalPreference);
     assertDailyRecords(readStored);
     assert.deepEqual(errors, []);
   });
 }
 
-test('恢复已关闭的动效偏好时，同页导航不请求平滑滚动', async t => {
+test('已有关闭偏好时仍遵循系统减少动态设置', async t => {
   const { window, doc, readStored } = openPage(t, { preference: '{"version":1,"motion":false}' });
-  installReducedMotion(window);
+  const changeReducedMotion = installReducedMotion(window);
+  changeReducedMotion(true);
   const scrolls = captureScroll(window);
   mountGuide(doc);
 
-  assert.equal(doc.querySelector('[data-motion-toggle]').checked, false);
+  assert.equal(doc.body.dataset.motion, 'off');
   await navigate(doc, 'transport');
   assert.equal(requestedSmoothScroll(doc, scrolls), false);
   assertDailyRecords(readStored);
 });
 
-test('用户开关与系统动态变化都能关闭导航平滑滚动', async t => {
-  const { window, doc, errors, readStored } = openPage(t, { preference: MOTION_ON });
+test('系统减少动态变化能关闭并重新开启导航平滑滚动', async t => {
+  const { window, doc, errors, readStored } = openPage(t);
   const changeReducedMotion = installReducedMotion(window);
   const scrolls = captureScroll(window);
   mountGuide(doc);
-  const toggle = doc.querySelector('[data-motion-toggle]');
 
   await navigate(doc, 'transport');
   assert.equal(doc.body.dataset.motion, 'on');
   assert.equal(requestedSmoothScroll(doc, scrolls), true);
 
   scrolls.length = 0;
-  toggle.click();
-  await navigate(doc, 'places');
-  assert.equal(doc.body.dataset.motion, 'off');
-  assert.equal(requestedSmoothScroll(doc, scrolls), false);
-  assert.deepEqual(JSON.parse(readStored(UI_KEY)), { version: 1, motion: false });
-
-  scrolls.length = 0;
-  toggle.click();
   changeReducedMotion(true);
   await navigate(doc, 'checklist');
   assert.equal(doc.body.dataset.motion, 'off');
   assert.equal(requestedSmoothScroll(doc, scrolls), false);
-  assert.deepEqual(JSON.parse(readStored(UI_KEY)), { version: 1, motion: true });
+  assert.equal(readStored(UI_KEY), null);
 
   scrolls.length = 0;
   changeReducedMotion(false);

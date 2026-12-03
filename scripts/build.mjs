@@ -8,7 +8,6 @@ const assetDirectory = new URL('src/assets/', root);
 const css = await readFile(new URL('src/styles.css', root), 'utf8');
 const symbols = await readFile(new URL('guide-symbols.svg', assetDirectory), 'utf8');
 const fold = '<span class="fold" aria-hidden="true"><svg class="icon"><use href="#guide-paw"/></svg><span class="fold-open">展开</span><span class="fold-close">收起</span></span>';
-const preference = '<label class="motion-option" hidden><input type="checkbox" data-motion-toggle>轻微动效</label>';
 await mkdir(new URL('dist/', root), { recursive: true });
 for (const page of [
   { name: 'index', script: 'app', style: '' },
@@ -23,7 +22,6 @@ for (const page of [
   let html = template
     .replace('<!-- INLINE_GUIDE_SYMBOLS -->', () => symbols)
     .replaceAll('</summary>', () => fold + '</summary>')
-    .replace('<!-- MOTION_PREFERENCE -->', () => preference)
     .replace('/* INLINE_STYLES */', () => `${css}\n${pageCss}`)
     .replace('/* INLINE_SCRIPT */', () => bundle.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
   if (page.name === 'overview') {

@@ -88,9 +88,8 @@ for (const [filename, expected] of Object.entries(baseline)) {
     for (const element of visible.querySelectorAll('script, style, [hidden]')) element.remove();
     assert.ok(visible.textContent.replace(/\s+/g, '').includes('下一站，九州。跟着本熊出发吧。'),
       '无 JS 时正文缺少固定欢迎语');
-    const toggle = doc.querySelector('input[data-motion-toggle]');
-    assert.ok(toggle, '页尾缺少轻微动效开关');
-    for (const control of doc.querySelectorAll('[data-mode], [data-train-option], [data-copy], [data-motion-toggle]')) {
+    assert.equal(doc.querySelector('[data-motion-toggle]'), null, '不应再提供动效开关');
+    for (const control of doc.querySelectorAll('[data-mode], [data-train-option], [data-copy]')) {
       assert.ok(control.closest('[hidden]'), `无 JS 时露出失效操作 ${control.outerHTML}`);
     }
   });

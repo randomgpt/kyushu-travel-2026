@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHECKLIST_IDS } from '../src/model.mjs';
 import { DAY_TWO_CHECKS } from '../src/day-two-model.mjs';
-import { canAnimate, getProgressView, normalizePanel, parseMotionPreference } from '../src/guide-model.mjs';
+import { canAnimate, getProgressView, normalizePanel } from '../src/guide-model.mjs';
 
 test('有清单但尚未勾选时显示零进度和欢迎场景', () => {
   const { completed, total, percent, scene } = getProgressView([], ['a', 'b']);
@@ -65,24 +65,11 @@ test('保留四个有效栏目，将未知栏目回退到行程', () => {
   assert.equal(normalizePanel('unknown'), 'itinerary');
 });
 
-test('读取版本 1 的布尔动效偏好', () => {
-  assert.deepEqual(parseMotionPreference('{"version":1,"motion":true}'), { version: 1, motion: true });
-  assert.deepEqual(parseMotionPreference('{"version":1,"motion":false}'), { version: 1, motion: false });
+test('系统要求减少动态时关闭动画', () => {
+  assert.equal(canAnimate(true), false);
 });
 
-test('缺失、损坏或不兼容的动效偏好无法恢复', () => {
-  for (const raw of [null, '{bad', 'null', '{"version":2,"motion":true}', '{"version":1,"motion":"yes"}']) {
-    assert.equal(parseMotionPreference(raw), null, `应拒绝 ${raw}`);
-  }
-});
-
-test('系统减少动态优先于页面的动效偏好', () => {
-  assert.equal(canAnimate(true, { version: 1, motion: true }), false);
-  assert.equal(canAnimate(true, null), false);
-});
-
-test('系统未要求减少动态时默认开启动效并遵循显式偏好', () => {
-  assert.equal(canAnimate(false, null), true);
-  assert.equal(canAnimate(false, { version: 1, motion: true }), true);
-  assert.equal(canAnimate(false, { version: 1, motion: false }), false);
+test('系统未要求减少动态时默认开启，旧关闭偏好不再影响结果', () => {
+  assert.equal(canAnimate(false), true);
+  assert.equal(canAnimate(false, { version: 1, motion: false }), true);
 });
