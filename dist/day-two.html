@@ -44,6 +44,7 @@ img { max-width: 100%; }
 .header-nav a { padding-block: 10px; font-size: 14px; text-decoration: none; }
 .header-date { font-size: 14px; color: var(--blue); text-align: right; white-space: nowrap; }
 .header-date small { display: block; color: var(--muted); font-size: 12px; }
+.overview-return { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; white-space: nowrap; color: var(--blue); font-size: 12px; text-decoration: none; }
 .day-link { display: flex; flex-direction: column; justify-content: center; min-height: 44px; min-width: 44px; text-decoration: none; }
 .hero { max-width: 1168px; margin: 0 auto; padding: 38px 24px 0; }
 .hero-copy { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 26px; }
@@ -417,6 +418,8 @@ progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-pr
   .site-footer { padding-bottom: 0; }
 }
 
+@media (max-width: 700px) { .overview-return { margin-left: auto; font-size: 11px; } .overview-return ~ .header-date { margin-left: 0; } }
+
 .day-two-cover { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 30px; }
 .day-two-cover figure { position: relative; min-width: 0; overflow: hidden; border-radius: 4px; height: 320px; background: var(--pale); }
 .day-two-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; }
@@ -517,6 +520,7 @@ progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-pr
   <a class="skip-link" href="#itinerary">跳到行程</a>
   <header class="site-header">
     <a class="brand" href="#top" aria-label="九州旅行案内，回到顶部"><span class="brand-mark" aria-hidden="true">九州</span><span>旅行案内<small>2026年冬の旅</small></span></a>
+    <a class="overview-return" href="./overview.html">行程总览</a>
     <nav class="header-nav" aria-label="快捷导航"><a href="#island">樱岛怎么玩</a><a href="#transport">交通步骤</a><a href="#checklist">出发准备</a></nav>
     <a class="header-date day-link" href="./index.html" aria-label="返回第一天攻略">← 第一天<small>12月6日 · 鹿儿岛</small></a>
   </header>
@@ -604,7 +608,7 @@ progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-pr
             <label class="check-item"><input type="checkbox" data-check="maruo-hotel"><span><strong>订好丸尾酒店</strong><small>确认下车站、步行或接送；保存酒店电话及地址。</small></span></label>
             <label class="check-item"><input type="checkbox" data-check="dinner"><span><strong>午餐与酒店晚餐</strong><small>备好小食；岛上堂食替代足汤，国分可补餐；确认酒店晚餐时间。</small></span></label>
             <label class="check-item"><input type="checkbox" data-check="towel"><span><strong>小毛巾、饮水与外套</strong><small>足汤擦脚用，海边和展望台可能有风；穿好走的鞋。</small></span></label>
-            <label class="check-item"><input type="checkbox" data-check="offline"><span><strong>把第二天保存离线</strong><small>下载两天HTML，保留index.html、day-two.html文件名并放同一文件夹，才可离线跨日跳转；地图需联网。</small></span></label>
+            <label class="check-item"><input type="checkbox" data-check="offline"><span><strong>把第二天保存离线</strong><small>下载总览和每日HTML，保留overview.html、index.html、day-two.html文件名并放同一文件夹；地图需联网。</small></span></label>
           </div><p class="storage-note" data-storage-note>清单与车次选择仅存在当前设备浏览器，不与第一天混用。</p></section>
         </aside>
       </div>
@@ -620,7 +624,7 @@ progress::-webkit-progress-bar { background: var(--line); } progress::-webkit-pr
         <li><a href="https://www.kagoshima-yokanavi.jp/spot/10025" target="_blank" rel="noopener noreferrer">汤之平展望所</a><a href="https://www.kagoshima-yokanavi.jp/spot/10047" target="_blank" rel="noopener noreferrer">乌岛展望所</a><a href="https://www.sakurajima.gr.jp/spot/4093.html" target="_blank" rel="noopener noreferrer">赤水展望广场</a></li>
         <li><a href="https://www.megumikan.jp/お食事処/" target="_blank" rel="noopener noreferrer">火之岛惠馆 · 餐厅周一休业说明</a><a href="https://www.kirishima-kokusai.com/access/" target="_blank" rel="noopener noreferrer">霧岛国际酒店 · 丸尾温泉下车步行</a><a href="https://ryokojin.com/faq" target="_blank" rel="noopener noreferrer">旅行人山庄 · 丸尾到站后接送说明</a></li>
       </ul><p>酒店、包场温泉与车票均未预订。地图为外部服务，需要网络；本页正文、照片、车次切换和清单可离线使用。无账号、定位和访客统计。</p><p class="photo-credits">照片：<a href="https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg" target="_blank" rel="noopener noreferrer">Immanuelle / Wikimedia Commons</a>，<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>。复用项目已有照片，经缩放及WebP压缩，版式按需裁切；并非出行当天的实时天气。</p></div></details>
-      <footer class="site-footer"><span>九州旅行案内 · 第二天 · 2026</span><a href="./day-two.html" download="day-two.html">下载离线版 HTML</a><a href="./index.html">← 返回第一天</a></footer>
+      <footer class="site-footer"><a href="./overview.html">← 行程总览</a><span>九州旅行案内 · 第二天 · 2026</span><a href="./day-two.html" download="day-two.html">下载离线版 HTML</a><a href="./index.html">← 返回第一天</a></footer>
     </div>
   </main>
   <nav class="bottom-nav" aria-label="页面导航">

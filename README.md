@@ -2,13 +2,15 @@
 
 2026 年九州旅行的独立项目，包含 12 月 6 日福冈赴鹿儿岛的第一天，以及 12 月 7 日樱岛赴丸尾温泉的第二天手机攻略。
 
-手机访问：[打开九州旅行攻略](https://randomgpt.github.io/kyushu-travel-2026/)
+统一入口：[九州行程总览](https://randomgpt.github.io/kyushu-travel-2026/overview.html)。保留原首页作为第一天攻略。
 
-第二天：[樱岛至丸尾温泉](https://randomgpt.github.io/kyushu-travel-2026/day-two.html)。两天在页头可相互切换。
+第一天：[福冈至鹿儿岛](https://randomgpt.github.io/kyushu-travel-2026/)
+
+第二天：[樱岛至丸尾温泉](https://randomgpt.github.io/kyushu-travel-2026/day-two.html)。每日页头、页尾均可回到总览，两天也可直接切换。
 
 ## 使用
 
-- 直接打开 `dist/index.html`（第一天）或 `dist/day-two.html`（第二天）；样式、脚本与实景照片全部内联，行程正文和照片可离线查看。
+- 直接打开 `dist/overview.html` 查看总览；`dist/index.html`（第一天）或 `dist/day-two.html`（第二天）为每日攻略；样式、脚本与实景照片全部内联，行程正文和照片可离线查看。
 - 手机建议通过 GitHub Pages 网址访问；地图和官方资料需要网络。
 - 清单与路线选择保存在当前浏览器，两天分别保存，不会在两台手机之间同步。
 - 不含账号、定位、访客统计、预订凭证或确定的酒店信息。
@@ -41,3 +43,5 @@ npm run preview
 `.github/workflows/pages.yml` 在 PR 中执行检查；合并到 main 并通过全部测试后，仅将 `dist/` 发布到 Pages，不部署开发文档和测试文件。仓库已启用 GitHub Actions 作为 Pages 发布来源。
 
 行程、赠票规则与参考车次的官方来源已列在网页底部。所有时间为日本时间，车次未预订，酒店尚未确定。
+
+总览日期、标题及开放状态在`src/overview.mjs`维护，只为已完成攻略生成可点击入口。离线跨页时，将overview.html、index.html、day-two.html保留原文件名并放在同一文件夹。

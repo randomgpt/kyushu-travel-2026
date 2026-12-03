@@ -1,0 +1,61 @@
+import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+for (const width of [320, 390, 1280]) {
+  test(`${width}px 总览到每日往返，页头不溢出且入口可触摸`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/overview.html');
+    await expect(page.locator('[data-day]')).toHaveCount(9);
+    await expect(page.locator('.guide-card')).toHaveCount(2);
+    for (const href of ['./index.html', './day-two.html']) {
+      await page.locator(`.guide-card[href="${href}"]`).click();
+      const back = page.locator('.site-header a[href="./overview.html"]');
+      await expect(back).toBeVisible();
+      const box = await back.boundingBox();
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const overlap = await page.locator('.site-header a').evaluateAll(items => {
+        const boxes = items.map(item => item.getBoundingClientRect()).filter(box => box.width && box.height);
+        return boxes.some((a, i) => boxes.some((b, j) => i < j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom));
+      });
+      expect(overlap).toBe(false);
+      await back.click();
+      await expect(page).toHaveURL(/overview\.html$/);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(await page.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  });
+}
+
+test('总览及两天按实际文件名下载后，断网可往返且保留每日清单', async ({ page }, testInfo) => {
+  const folder = testInfo.outputPath('downloads');
+  await mkdir(folder, { recursive: true });
+  for (const route of ['overview.html', 'index.html', 'day-two.html']) {
+    await page.goto('/' + route);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('link', { name: '下载离线版 HTML' }).click();
+    const download = await pending;
+    await download.saveAs(join(folder, download.suggestedFilename()));
+  }
+  await page.context().setOffline(true);
+  await page.goto(pathToFileURL(join(folder, 'overview.html')).href);
+  await page.locator('.guide-card[href="./day-two.html"]').click();
+  await page.locator('[data-check="towel"]').check();
+  await page.locator('.site-header a[href="./overview.html"]').click();
+  await page.locator('.guide-card[href="./index.html"]').click();
+  await expect(page.locator('#hero-title')).toContainText('福冈');
+  await page.locator('.site-header a[href="./overview.html"]').click();
+  await page.locator('.guide-card[href="./day-two.html"]').click();
+  await expect(page.locator('[data-check="towel"]')).toBeChecked();
+});
+
+test('关闭JS时总览仍可进入每日攻略', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('http://127.0.0.1:4173/overview.html');
+  await page.locator('.guide-card[href="./day-two.html"]').click();
+  await expect(page.locator('#hero-title')).toContainText('丸尾');
+  await context.close();
+});
