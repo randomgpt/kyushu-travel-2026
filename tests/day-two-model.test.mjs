@@ -55,6 +55,20 @@ test('安全存储只读写第二天键，受限时返回内存状态而非抛�
   assert.equal(model.readDayTwoState(null).persistent, false);
 });
 
+test('没有Object.hasOwn的浏览器仍可选择车次并更新清单', () => {
+  const native = Object.hasOwn;
+  try {
+    Object.hasOwn = undefined;
+    assert.equal(model.getTrainOption('backup').bufferMinutes, 35);
+    const old = { version: 1, train: 'recommended', checked: [] };
+    assert.equal(model.updateDayTwoState(old, { type: 'train', value: 'backup' }).train, 'backup');
+    assert.deepEqual(model.updateDayTwoState(old, { type: 'check', value: 'towel' }).checked, ['towel']);
+    assert.equal(model.getTrainOption('__proto__').departure, '13:57');
+  } finally {
+    Object.hasOwn = native;
+  }
+});
+
 test('损坏的已有记录应仅在内存恢复，不允许首次渲染覆盖原值', () => {
   assert.equal(typeof model.readDayTwoState, 'function');
   for (const raw of ['{bad', 'null', '42', '{"version":2}']) {

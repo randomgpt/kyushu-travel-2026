@@ -9,7 +9,7 @@ const key = 'kyushu-2026-12-07:v1';
 const dayOneKey = 'kyushu-2026-12-06:v1';
 const dayOneRecord = '{"version":1,"mode":"late","checked":["maps"]}';
 
-function openPage({ saved, blocked = false, readBlocked = false, url = 'https://randomgpt.github.io/kyushu-travel-2026/day-two.html' } = {}) {
+function openPage({ saved, blocked = false, readBlocked = false, legacyObject = false, url = 'https://randomgpt.github.io/kyushu-travel-2026/day-two.html' } = {}) {
   assert.ok(html.length, '构建器应生成第二天HTML');
   const errors = [];
   const virtualConsole = new VirtualConsole();
@@ -17,6 +17,7 @@ function openPage({ saved, blocked = false, readBlocked = false, url = 'https://
   const dom = new JSDOM(html, {
     url, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole,
     beforeParse(window) {
+      if (legacyObject) window.Object.hasOwn = undefined;
       if (blocked) Object.defineProperty(window, 'localStorage', { get() { throw new Error('denied'); } });
       else {
         window.localStorage.setItem(dayOneKey, dayOneRecord);
@@ -113,6 +114,33 @@ test('无JS也可读完整岛上玩法与中文交通，锚点地图和离线下
   assert.ok(dayOne.window.document.querySelector('a[href="./day-two.html"]'));
   assert.ok(doc.querySelector('a[href="./index.html"]'));
   dayOne.window.close(); dom.window.close();
+});
+
+test('缺少新版Object API仍可启动实际HTML、切换车次与勾选', () => {
+  const { dom, doc } = openPage({ legacyObject: true });
+  doc.querySelector('[data-train-option="backup"]').click();
+  doc.querySelector('[data-check="towel"]').click();
+  assert.equal(doc.querySelector('[data-train-buffer]').textContent, '35分钟');
+  assert.equal(doc.querySelector('[data-progress]').textContent, '1 / 8');
+  dom.window.close();
+});
+
+test('寄存后备写明开门与延后上岛，足汤往返保留候船余量', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const fallback = doc.querySelector('#baggage-fallback').textContent;
+  assert.match(fallback, /东口站前广场观光案内所/);
+  assert.match(fallback, /08:00—18:00/);
+  assert.match(fallback, /09:00.*09:20/);
+  assert.match(fallback, /09:50.*10:00 A线/);
+  assert.match(fallback, /不再绕去游客中心/);
+  assert.match(fallback, /取消.*足汤.*堂食/);
+  const footbath = doc.querySelector('#stop-footbath').textContent;
+  assert.match(footbath, /11:35.*11:50/);
+  assert.match(footbath, /堂食.*替代足汤/);
+  assert.doesNotMatch(doc.body.textContent, /11:45|11:55|大柜满了就找站内有人寄存处/);
+  assert.equal(doc.querySelector('a[download]').download, 'day-two.html');
+  dom.window.close();
 });
 
 test('地点复制失败可手动复制，成功反馈对应日文名称', async () => {

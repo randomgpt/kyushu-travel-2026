@@ -1,4 +1,41 @@
 import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+test('桌面点击交通后，双栏观察回调不能把高亮改回行程', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/day-two.html');
+  const link = page.locator('.bottom-nav a[href="#transport"]');
+  await link.click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect(page).toHaveURL(/#transport$/);
+  await expect(link).toHaveAttribute('aria-current', 'location', { timeout: 1000 });
+});
+
+test('真实下载的两天HTML按下载文件名保存后，可以断网往返', async ({ page }, testInfo) => {
+  const folder = testInfo.outputPath('downloads');
+  await mkdir(folder, { recursive: true });
+  const saved = [];
+  for (const route of ['/', '/day-two.html']) {
+    await page.goto(route);
+    const pending = page.waitForEvent('download');
+    await page.getByRole('link', { name: '下载离线版 HTML' }).click();
+    const download = await pending;
+    const path = join(folder, download.suggestedFilename());
+    await download.saveAs(path);
+    saved.push(path);
+  }
+  await page.context().setOffline(true);
+  await page.goto(pathToFileURL(saved[1]).href);
+  await page.getByRole('link', { name: '返回第一天攻略', exact: true }).click();
+  await expect(page.locator('#hero-title')).toContainText('福冈', { timeout: 1000 });
+  await page.getByRole('link', { name: '打开第二天攻略：樱岛至丸尾温泉' }).click();
+  await expect(page.locator('#hero-title')).toContainText('丸尾', { timeout: 1000 });
+  await page.locator('[data-train-option="backup"]').click();
+  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+});
 
 for (const width of [320, 390, 430, 1280]) {
   test(`${width}px 第二天全页可读，切换后备同步余量并保存独立清单`, async ({ page }) => {

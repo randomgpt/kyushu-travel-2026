@@ -61,9 +61,16 @@ function markActive(id) {
 }
 navLinks.forEach(link => link.addEventListener('click', () => markActive(link.hash.slice(1))));
 if ('IntersectionObserver' in window) {
+  const visibleSections = new Set();
   const observer = new IntersectionObserver(entries => {
-    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-    if (visible[0]) markActive(visible[0].target.id);
+    entries.forEach(entry => {
+      if (entry.isIntersecting) visibleSections.add(entry.target);
+      else visibleSections.delete(entry.target);
+    });
+    const visible = [...visibleSections].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    // 桌面两栏可同时进入观察区，优先保留当前锚点对应的可见栏目。
+    const selected = visible.find(section => `#${section.id}` === window.location.hash) ?? visible[0];
+    if (selected) markActive(selected.id);
   }, { rootMargin: '-10% 0px -60% 0px' });
   navLinks.forEach(link => observer.observe(document.querySelector(link.hash)));
 }

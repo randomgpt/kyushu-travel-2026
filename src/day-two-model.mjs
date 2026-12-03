@@ -20,7 +20,7 @@ function normalizeState(value) {
 
 /** @param {string} selection 返回独立副本及到固定15:55巴士的换乘余量。 */
 export function getTrainOption(selection) {
-  const key = Object.hasOwn(TRAIN_OPTIONS, selection) ? selection : 'recommended';
+  const key = Object.prototype.hasOwnProperty.call(TRAIN_OPTIONS, selection) ? selection : 'recommended';
   const train = TRAIN_OPTIONS[key];
   const [hours, minutes] = train.arrival.split(':').map(Number);
   return { ...train, bufferMinutes: BUS_DEPARTURE_MINUTES - hours * 60 - minutes };
@@ -37,7 +37,7 @@ export function restoreDayTwoState(raw) {
 
 /** @param {{version:number,train:string,checked:string[]}} state @param {{type:string,value:string}} action */
 export function updateDayTwoState(state, action) {
-  if (action.type === 'train' && Object.hasOwn(TRAIN_OPTIONS, action.value)) return { ...state, train: action.value };
+  if (action.type === 'train' && Object.prototype.hasOwnProperty.call(TRAIN_OPTIONS, action.value)) return { ...state, train: action.value };
   if (action.type !== 'check' || !DAY_TWO_CHECKS.includes(action.value)) return state;
   return {
     ...state,
