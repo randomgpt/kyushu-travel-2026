@@ -1,8 +1,10 @@
 import { build } from 'esbuild';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { renderOverviewDays } from '../src/overview.mjs';
+import { inlineAssets } from './inline-assets.mjs';
 
 const root = new URL('../', import.meta.url);
+const assetDirectory = new URL('src/assets/', root);
 const css = await readFile(new URL('src/styles.css', root), 'utf8');
 await mkdir(new URL('dist/', root), { recursive: true });
 for (const page of [
@@ -24,11 +26,7 @@ for (const page of [
       .replace('<!-- READY_COUNT -->', String(overview.readyCount))
       .replace('<!-- TOTAL_COUNT -->', String(overview.totalCount));
   }
-  const images = new Set([...html.matchAll(/src="assets\/([\w-]+\.webp)"/g)].map(match => match[1]));
-  for (const name of images) {
-    const bytes = await readFile(new URL(`src/assets/${name}`, root));
-    html = html.replaceAll(`src="assets/${name}"`, `src="data:image/webp;base64,${bytes.toString('base64')}"`);
-  }
+  html = await inlineAssets(html, assetDirectory);
   await writeFile(new URL(`dist/${page.name}.html`, root), html);
   process.stdout.write(`已生成 dist/${page.name}.html（${Math.round(Buffer.byteLength(html) / 1024)} KB，单文件）\n`);
 }

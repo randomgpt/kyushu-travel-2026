@@ -1,0 +1,32 @@
+{
+  "说明": "本熊导游在四种场景使用的透明背景插画。",
+  "生成方式": "内置 imagegen 工具",
+  "日期": "2026-12-03",
+  "压缩": "cwebp，宽256px，quality85，alpha_q100",
+  "assets": [
+    {
+      "scene": "welcome",
+      "prompt": "为私人九州旅行攻略制作一枚熊本熊（Kumamon）导游插画图标：熊本熊站立，拿一张折叠旅行地图，另一只手友好地挥手邀请出发。经典黑色身体、白色口鼻、红脸颊，简洁清晰的日式平面插画，柔和可爱但不幼稚。完整单个人物，四周留空，正方形构图，透明背景。不要文字、场景、边框或其他人物。",
+      "source": ".superpowers/brainstorm/76869-1796280337/content/kumamon-welcome.webp",
+      "file": "src/assets/kumamon-welcome.webp"
+    },
+    {
+      "scene": "direction",
+      "prompt": "为私人九州旅行攻略制作一枚熊本熊（Kumamon）导游插画图标。经典黑色圆胖身体、白色眼睛和口鼻、红脸颊，简洁清晰的日式平面插画，柔和可爱，轮廓干净，主要使用纯色，适合缩小到56px展示。完整单个人物，正方形构图，四周留空，透明背景。不要文字、场景、边框或其他人物。场景是乘车找路：熊本熊一只手友好地指向右侧，另一只手拿一张小小的浅米色车票，票面只有一条红色横线，不写字。姿态明确，表情友善。",
+      "source": ".superpowers/brainstorm/76869-1796280337/content/kumamon-direction.webp",
+      "file": "src/assets/kumamon-direction.webp"
+    },
+    {
+      "scene": "warning",
+      "prompt": "为私人九州旅行攻略制作一枚熊本熊（Kumamon）导游插画图标。经典黑色圆胖身体、白色眼睛和口鼻、红脸颊，简洁清晰的日式平面插画，柔和可爱，轮廓干净，主要使用纯色，适合缩小到56px展示。完整单个人物，正方形构图，四周留空，透明背景。不要文字、场景、边框或其他人物。场景是换乘时间提醒：熊本熊认真而温和地抱着一只小圆时钟，浅米色钟面、红色外圈、黑色指针，另一只手抬起轻轻提醒。不要惊恐，不要生气，没有其他道具。",
+      "source": ".superpowers/brainstorm/76869-1796280337/content/kumamon-warning.webp",
+      "file": "src/assets/kumamon-warning.webp"
+    },
+    {
+      "scene": "complete",
+      "prompt": "一枚用于旅行准备清单完成状态的熊本熊插画：熊本熊微笑，抬起一只手举着小小的红色三角旅行旗，另一只手自然挥手，像在说准备齐了、一起出发。保持熊本熊的经典黑色圆胖身体、白色口鼻和眼睛、红脸颊，简洁清爽的日式平面插画。单个完整人物，方形构图，透明背景，四周留空，没有文字或其他装饰。",
+      "source": ".superpowers/brainstorm/76869-1796280337/content/kumamon-complete.webp",
+      "file": "src/assets/kumamon-complete.webp"
+    }
+  ]
+}
