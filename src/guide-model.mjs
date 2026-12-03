@@ -1,8 +1,6 @@
 export const GUIDE_PANELS = Object.freeze(/** @type {const} */ (['itinerary', 'transport', 'places', 'checklist']));
-export const GUIDE_UI_STORAGE_KEY = 'kyushu-guide-ui:v1';
 
 /** @typedef {(typeof GUIDE_PANELS)[number]} GuidePanel */
-/** @typedef {{version: 1, motion: boolean}} MotionPreference */
 /** @typedef {{completed: number, total: number, percent: number, scene: 'welcome'|'complete', message: string}} ProgressView */
 
 /**
@@ -40,27 +38,9 @@ export function getProgressView(checkedIds, validIds) {
 }
 
 /**
- * @param {string|null} raw
- * @returns {MotionPreference|null}
- */
-export function parseMotionPreference(raw) {
-  if (raw === null) return null;
-  try {
-    const value = /** @type {unknown} */ (JSON.parse(raw));
-    if (!value || typeof value !== 'object') return null;
-    if (!('version' in value) || value.version !== 1) return null;
-    if (!('motion' in value) || typeof value.motion !== 'boolean') return null;
-    return { version: 1, motion: value.motion };
-  } catch {
-    return null;
-  }
-}
-
-/**
  * @param {boolean} reducedMotion
- * @param {MotionPreference|null} preference
  * @returns {boolean}
  */
-export function canAnimate(reducedMotion, preference) {
-  return !reducedMotion && (preference?.motion ?? true);
+export function canAnimate(reducedMotion) {
+  return !reducedMotion;
 }

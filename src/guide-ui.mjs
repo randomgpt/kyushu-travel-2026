@@ -1,4 +1,4 @@
-import { canAnimate, getProgressView, GUIDE_UI_STORAGE_KEY, parseMotionPreference } from './guide-model.mjs';
+import { canAnimate, getProgressView } from './guide-model.mjs';
 import { mountPanels } from './guide-navigation.mjs';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
@@ -6,52 +6,20 @@ const COPY_FEEDBACK_MS = 1500;
 
 /** @typedef {(checkedIds: readonly string[], validIds: readonly string[], options?: {announce?: boolean}) => void} UpdateProgress */
 
-function readMotion(win) {
-  try {
-    const storage = win.localStorage;
-    const raw = storage.getItem(GUIDE_UI_STORAGE_KEY);
-    const preference = parseMotionPreference(raw);
-    return { preference, storage: raw === null || preference ? storage : null };
-  } catch {
-    return { preference: null, storage: null };
-  }
-}
-
 function mountMotion(doc, win) {
   if (!doc.body) return;
-  const toggle = doc.querySelector('input[data-motion-toggle]');
   const reducedMotion = win.matchMedia?.(REDUCED_MOTION);
-  let { preference, storage } = readMotion(win);
 
   const apply = () => {
-    if (toggle) toggle.checked = preference?.motion ?? true;
-    const shouldAnimate = canAnimate(reducedMotion?.matches ?? false, preference);
+    const shouldAnimate = canAnimate(reducedMotion?.matches ?? false);
     doc.body.dataset.motion = shouldAnimate ? 'on' : 'off';
     doc.documentElement.style.scrollBehavior = shouldAnimate ? 'smooth' : 'auto';
   };
 
-  if (toggle) {
-    toggle.addEventListener('change', () => {
-      preference = { version: 1, motion: toggle.checked };
-      apply();
-      try {
-        storage?.setItem(GUIDE_UI_STORAGE_KEY, JSON.stringify(preference));
-      } catch {
-        storage = null;
-      }
-    });
-  }
   if (reducedMotion?.addEventListener) reducedMotion.addEventListener('change', apply);
   else reducedMotion?.addListener?.(apply);
   apply();
-  return persisted => {
-    if (persisted && storage) {
-      const latest = readMotion(win);
-      storage = latest.storage;
-      if (storage) preference = latest.preference;
-    }
-    apply();
-  };
+  return apply;
 }
 
 function mountProgress(doc) {

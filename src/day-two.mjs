@@ -54,5 +54,4 @@ guide = mountGuide(document, {
   }
 });
 render();
-document.querySelector('[data-motion-toggle]').closest('label').hidden = false;
 document.querySelector('[data-train-controls]').hidden = false;

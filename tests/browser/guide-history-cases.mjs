@@ -29,17 +29,18 @@ export function checkHistoryRestoration() {
     });
   }
 
-  test('跨页后退到总览时动效开关与最新偏好一致', async ({ page }) => {
+  test('跨页后退到总览时依据当前系统设置恢复默认动效', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('/overview.html');
-    const toggle = page.locator('input[data-motion-toggle]');
-    await expect(toggle).toBeChecked();
+    await expect(page.locator('body')).toHaveAttribute('data-motion', 'on');
     await page.locator('[data-day="1"] a').click();
-    await toggle.uncheck();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('body')).toHaveAttribute('data-motion', 'off');
     await page.goBack({ waitUntil: 'commit' });
     await expect(page).toHaveURL(/\/overview\.html$/);
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('kyushu-guide-ui:v1')).motion)).toBe(false);
     await expect(page.locator('body')).toHaveAttribute('data-motion', 'off');
-    await expect(toggle).not.toBeChecked();
+    await expect(page.locator('[data-motion-toggle]')).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('body')).toHaveAttribute('data-motion', 'on');
   });
 }

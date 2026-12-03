@@ -242,8 +242,11 @@ test('编码片段可直达，畸形或未知片段可回到行程而不出错',
   expect(errors).toEqual([]);
 });
 
-test('三页共用动效偏好，系统减少动态优先且独立于两天记录', async ({ page }) => {
+test('三页默认动效忽略旧关闭偏好，系统减少动态优先且不改两天记录', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.addInitScript(() => {
+    localStorage.setItem('kyushu-guide-ui:v1', '{"version":1,"motion":false}');
+  });
   await page.goto('/index.html');
   await panelLink(page, 'checklist').click();
   await page.locator('[data-check="maps"]').check();
@@ -254,19 +257,17 @@ test('三页共用动效偏好，系统减少动态优先且独立于两天记�
   const recordKeys = ['kyushu-2026-12-06:v1', 'kyushu-2026-12-07:v1'];
   const saved = await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), recordKeys);
   expect(saved).toEqual([expect.any(String), expect.any(String)]);
-  const toggle = page.getByRole('checkbox', { name: '轻微动效' });
-  await expect(toggle).toBeChecked();
-  await toggle.uncheck();
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await page.goto('/overview.html');
-  await expect(toggle).not.toBeChecked();
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await page.goto('/index.html');
-  await expect(toggle).not.toBeChecked();
-  await toggle.check();
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
-  await expect(page.locator('body')).toHaveAttribute('data-motion', 'off');
+  for (const file of ['overview.html', 'index.html', 'day-two.html']) {
+    await page.goto(`/${file}`);
+    await expect(page.locator('[data-motion-toggle]')).toHaveCount(0);
+    await expect(page.locator('body')).toHaveAttribute('data-motion', 'on');
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+    await expect(page.locator('body')).toHaveAttribute('data-motion', 'off');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('body')).toHaveAttribute('data-motion', 'on');
+  }
+  expect(await page.evaluate(() => localStorage.getItem('kyushu-guide-ui:v1'))).toBe('{"version":1,"motion":false}');
   expect(await page.evaluate(keys => keys.map(key => localStorage.getItem(key)), recordKeys)).toEqual(saved);
 });
