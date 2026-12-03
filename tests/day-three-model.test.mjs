@@ -4,6 +4,18 @@ import assert from 'node:assert/strict';
 const model = await import('../src/day-three-model.mjs').catch(() => ({}));
 const fresh = { version: 1, checked: [] };
 
+test('提前购票独立勾选并保存，旧清单恢复不会把新提醒当作已完成', () => {
+  const records = new Map([['kyushu-2026-12-08:v1', '{"version":1,"checked":["pass","walking"]}']]);
+  const storage = { getItem: key => records.get(key) ?? null, setItem: (key, value) => records.set(key, value) };
+  const restored = model.readDayThreeState(storage).state;
+  assert.deepEqual(restored.checked, ['pass', 'walking']);
+  const next = model.updateDayThreeState(restored, { type: 'check', value: 'bus-ticket' });
+  assert.deepEqual(next.checked, ['pass', 'walking', 'bus-ticket']);
+  assert.equal(model.writeDayThreeState(storage, next), true);
+  assert.deepEqual(model.readDayThreeState(storage).state.checked, ['pass', 'walking', 'bus-ticket']);
+  assert.deepEqual(model.updateDayThreeState(next, { type: 'check', value: 'bus-ticket' }).checked, ['pass', 'walking']);
+});
+
 test('第三天恢复时过滤重复与陌生清单项，拒绝不兼容记录', () => {
   assert.equal(typeof model.readDayThreeState, 'function', '第三天清单model尚未实现');
   const result = model.readDayThreeState({ getItem: () => '{"version":1,"checked":["pass","pass","unknown",3,"walking"]}' });

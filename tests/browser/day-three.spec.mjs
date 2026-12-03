@@ -1,5 +1,45 @@
 import { test, expect } from '@playwright/test';
 
+test('地点按钮弹出导航时保留正确站点ID，原攻略仍停留在地点栏', async ({ page, context }) => {
+  await context.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>导航出口检查</title>' }));
+  await page.goto('/day-three.html#places');
+  for (const [id, placeId] of [
+    ['place-maruo', 'ChIJg2XecbAbPzURbEAKwV4kbhs'],
+    ['place-access', 'ChIJXV2l1PsbPzURFVzqBrJtTP8'],
+    ['place-miyazaki', 'ChIJk1CxxVy3ODURccuxu1hoxa8']
+  ]) {
+    const opened = page.waitForEvent('popup');
+    await page.locator(`#${id} .button-link`).click();
+    const popup = await opened;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(new URL(popup.url()).searchParams.get('query_place_id')).toBe(placeId);
+    await expect(page.locator('[data-guide-panel="places"]')).toBeVisible();
+    await popup.close();
+  }
+});
+
+test('手机返程步骤直达站牌定位卡，断网仍能查看候车方向与时刻', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/day-three.html#farm-return');
+  await page.locator('#farm-return a[href="#place-farm-bus"]').click();
+  await expect(page.locator('.bottom-nav a[href="#places"]')).toHaveAttribute('aria-current', 'location');
+  const card = page.locator('#place-farm-bus');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('13:09');
+  await expect(card).toContainText('12:55');
+  await expect(card.locator('[data-stop-map]')).toHaveAttribute('href', /query=31\.844468,130\.876844/);
+  for (const action of await card.locator('.button-link, .copy-button').all()) {
+    const box = await action.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.context().setOffline(true);
+  await page.goto(new URL('../../dist/day-three.html#place-farm-bus', import.meta.url).href);
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('霧島神宮');
+  await expect(card.locator('[lang="ja"]')).toContainText('高千穂牧場');
+});
+
 for (const width of [320, 390, 430, 1280]) {
   test(`${width}px 第三天四栏目无横向溢出、详情可展开且清单刷新保留`, async ({ page }) => {
     const errors = [];
@@ -19,7 +59,7 @@ for (const width of [320, 390, 430, 1280]) {
       expect(small).toEqual([]);
     }
     await page.locator('[data-check="pass"]').check();
-    await expect(page.locator('[data-progress]')).toHaveText('1 / 8');
+    await expect(page.locator('[data-progress]')).toHaveText('1 / 9');
     await page.reload();
     await expect(page.locator('[data-check="pass"]')).toBeChecked();
     expect(errors).toEqual([]);
@@ -58,14 +98,14 @@ test('第三天断网单文件仍能查看交通、跨栏目深链和复制失�
   await expect(page.locator('[data-copy-status]').first()).toContainText(/已复制|长按/);
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="walking"]').check();
-  await expect(page.locator('[data-progress]')).toHaveText('1 / 8');
+  await expect(page.locator('[data-progress]')).toHaveText('1 / 9');
 });
 
 test('第三天320px正文放大仍可读四段交通与寄存信息', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto('/day-three.html#transport');
   await page.addStyleTag({ content: '.travel-steps p, .stop-body, .place-card p { font-size: 28px; } .connection-table { font-size: 18px; }' });
-  for (const id of ['morning-bus', 'baggage-guide', 'walk-guide', 'farm-return', 'to-miyakonojo', 'to-miyazaki']) {
+  for (const id of ['bus-ticket-guide', 'morning-bus', 'baggage-guide', 'walk-guide', 'farm-return', 'to-jr-station', 'to-miyazaki']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
   }
@@ -77,7 +117,7 @@ test('禁用JS后行程、交通、地点、清单均可阅读且原生折叠可
   await page.goto('http://127.0.0.1:4173/day-three.html');
   await page.locator('.bottom-nav a[href="#transport"]').click();
   await expect(page.locator('#baggage-guide .travel-steps')).toBeVisible();
-  await expect(page.locator('#to-miyazaki')).toContainText('6880M');
+  await expect(page.locator('#to-miyazaki')).toContainText('雾岛14号');
   await page.locator('.bottom-nav a[href="#places"]').click();
   await expect(page.locator('#place-baggage')).toBeVisible();
   await expect(page.locator('[data-copy]').first()).toBeHidden();
@@ -86,4 +126,25 @@ test('禁用JS后行程、交通、地点、清单均可阅读且原生折叠可
   await details.locator('summary').click();
   await expect(details.locator('.stop-body')).toBeHidden();
   await context.close();
+});
+
+test('手机购票提醒可跨栏定位，提前购票勾选刷新保留，离线仍能读候车步骤', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/day-three.html');
+  await page.locator('#ticket-reminder a[href="#bus-ticket-guide"]').click();
+  await expect(page.locator('#bus-ticket-guide')).toBeVisible();
+  await expect(page.locator('#bus-ticket-guide')).toContainText('08:58');
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await page.locator('[data-check="bus-ticket"]').check();
+  await expect(page.locator('[data-progress]')).toHaveText('1 / 9');
+  await page.reload();
+  await expect(page.locator('[data-check="bus-ticket"]')).toBeChecked();
+  await page.locator('#checklist a[href="#bus-ticket-guide"]').click();
+  await expect(page.locator('#bus-ticket-guide')).toBeVisible();
+  await page.context().setOffline(true);
+  await page.goto(new URL('../../dist/day-three.html#to-jr-station', import.meta.url).href);
+  await page.locator('#to-jr-station a[href="#place-access"]').click();
+  await expect(page.locator('#place-access')).toBeVisible();
+  await expect(page.locator('#place-access')).toContainText('あかまつ荘');
+  await expect(page.locator('#place-access')).toContainText('15:15');
 });
