@@ -1,5 +1,5 @@
 export const DAY_THREE_STORAGE_KEY = 'kyushu-2026-12-08:v1';
-export const DAY_THREE_CHECKS = Object.freeze(['baggage', 'pass', 'return-bus', 'luggage-receipt', 'cash', 'walking', 'farm', 'hotel']);
+export const DAY_THREE_CHECKS = Object.freeze(['bus-ticket', 'baggage', 'pass', 'return-bus', 'luggage-receipt', 'cash', 'walking', 'farm', 'hotel']);
 
 /** @typedef {{version: 1, checked: string[]}} DayThreeState */
 /** @returns {DayThreeState} */
