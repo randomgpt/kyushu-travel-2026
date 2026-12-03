@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-test('桌面点击交通后，双栏观察回调不能把高亮改回行程', async ({ page }) => {
+test('桌面点击交通后，当前导航保持在交通栏目', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/day-two.html');
@@ -30,9 +30,11 @@ test('真实下载的两天HTML按下载文件名保存后，可以断网往返'
   await page.context().setOffline(true);
   await page.goto(pathToFileURL(saved[1]).href);
   await page.getByRole('link', { name: '返回第一天攻略', exact: true }).click();
-  await expect(page.locator('#hero-title')).toContainText('福冈', { timeout: 1000 });
+  await expect(page.locator('#itinerary')).toContainText('福冈', { timeout: 1000 });
+  await expect(page.locator('#itinerary')).toContainText('鹿儿岛');
   await page.getByRole('link', { name: '打开第二天攻略：樱岛至丸尾温泉' }).click();
-  await expect(page.locator('#hero-title')).toContainText('丸尾', { timeout: 1000 });
+  await expect(page.locator('#itinerary')).toContainText('丸尾', { timeout: 1000 });
+  await page.locator('.bottom-nav a[href="#transport"]').click();
   await page.locator('[data-train-option="backup"]').click();
   await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
 });
@@ -45,23 +47,40 @@ for (const width of [320, 390, 430, 1280]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/day-two.html');
     await page.locator('details').evaluateAll(items => items.forEach(item => { item.open = true; }));
-    for (const id of ['itinerary', 'island', 'places', 'transport', 'island-bus', 'jr-guide', 'maruo-bus', 'hotel-arrival', 'fallback', 'checklist']) {
-      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+    for (const [panel, ids] of [
+      ['itinerary', ['itinerary']],
+      ['places', ['island', 'places']],
+      ['transport', ['transport', 'island-bus', 'jr-guide', 'maruo-bus', 'hotel-arrival', 'fallback']],
+      ['checklist', ['checklist']]
+    ]) {
+      await page.locator(`.bottom-nav a[href="#${panel}"]`).click();
+      for (const id of ids) {
+        await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+      }
+      if (panel === 'transport') {
+        const timetable = page.locator('#island-bus .timetable-wrap');
+        await expect(timetable).toBeVisible();
+        const overhang = await timetable.evaluate(element => element.scrollWidth - element.clientWidth);
+        expect(overhang, '周游巴士时刻表超出阅读区域').toBeLessThanOrEqual(1);
+      }
+      const clipped = await page.locator('.place-card, .rail-card, .checklist-card, .sources, .island-guide, .day-two-assumption')
+        .filter({ visible: true }).evaluateAll(items =>
+          items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.className)
+        );
+      expect(clipped, panel).toEqual([]);
     }
-    const clipped = await page.locator('.place-card, .rail-card, .checklist-card, .sources, .timetable-wrap, .island-guide, .day-two-assumption').evaluateAll(items =>
-      items.filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.className)
-    );
-    expect(clipped).toEqual([]);
     await page.locator('[data-check="towel"]').check();
+    await page.locator('.bottom-nav a[href="#transport"]').click();
     await page.locator('[data-train-option="backup"]').click();
     await expect(page.locator('[data-train-departure]')).toHaveText('14:31');
     await expect(page.locator('[data-train-arrival]')).toHaveText('15:20');
     await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
     await expect(page.locator('#maruo-bus')).toContainText('15:55');
     await page.reload();
-    await expect(page.locator('[data-check="towel"]')).toBeChecked();
     await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+    await page.locator('.bottom-nav a[href="#checklist"]').click();
+    await expect(page.locator('[data-check="towel"]')).toBeChecked();
     await expect(page.locator('[data-progress]')).toHaveText('1 / 8');
     expect(errors).toEqual([]);
   });
@@ -71,6 +90,7 @@ test('手机可在两天之间往返，状态互不覆盖，第二天入口有�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.locator('[data-mode="late"]').click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="maps"]').check();
   const dayLink = page.getByRole('link', { name: '打开第二天攻略：樱岛至丸尾温泉' });
   const box = await dayLink.boundingBox();
@@ -78,13 +98,18 @@ test('手机可在两天之间往返，状态互不覆盖，第二天入口有�
   expect(box.height).toBeGreaterThanOrEqual(44);
   await dayLink.click();
   await expect(page).toHaveURL(/day-two\.html$/);
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="towel"]').check();
+  await page.locator('.bottom-nav a[href="#transport"]').click();
   await page.locator('[data-train-option="backup"]').click();
   await page.getByRole('link', { name: '返回第一天攻略', exact: true }).click();
   await expect(page.locator('[data-mode="late"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
   await expect(page.locator('[data-check="maps"]')).toBeChecked();
   await dayLink.click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
   await expect(page.locator('[data-check="towel"]')).toBeChecked();
+  await page.locator('.bottom-nav a[href="#transport"]').click();
   await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
 });
 
@@ -92,36 +117,53 @@ test('第二天单文件断网可看照片、展开玩法、切换车次与读�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.context().setOffline(true);
   await page.goto(new URL('../../dist/day-two.html', import.meta.url).href);
-  expect(await page.locator('img').evaluateAll(images => images.every(img => img.complete && img.naturalWidth > 0))).toBe(true);
+  const photo = page.locator('.day-two-cover img');
+  await expect(photo).toHaveCount(1);
+  expect(await photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await page.locator('.bottom-nav a[href="#places"]').click();
   await page.locator('.island-options summary').click();
   await expect(page.locator('.island-options dl')).toBeVisible();
+  await page.locator('.bottom-nav a[href="#transport"]').click();
   await page.locator('[data-train-option="backup"]').click();
   await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
   await expect(page.locator('#island-bus')).toContainText('09:36');
   await expect(page.locator('#maruo-bus')).toContainText('①');
+  await page.locator('.bottom-nav a[href="#places"]').click();
   await page.locator('[data-copy]').first().click();
   await expect(page.locator('[data-copy-status]').first()).toContainText(/已复制|长按/);
 });
 
-test('320px 放大正文到200%仍可阅读车次与表格，下载入口不被底栏挡住', async ({ page }) => {
+test('320px 放大正文到200%仍可阅读车次与表格，链接保持可触摸', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/day-two.html');
   await page.locator('details').evaluateAll(items => items.forEach(item => { item.open = true; }));
   await page.addStyleTag({ content: '.stop-body, .travel-steps p, .island-guide > p, .section-intro { font-size: 26px; } .day-two-table { font-size: 18px; }' });
-  for (const id of ['itinerary', 'island', 'island-bus', 'jr-guide', 'checklist']) {
-    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  for (const [panel, ids] of [
+    ['itinerary', ['itinerary']],
+    ['places', ['island']],
+    ['transport', ['island-bus', 'jr-guide']],
+    ['checklist', ['checklist']]
+  ]) {
+    await page.locator(`.bottom-nav a[href="#${panel}"]`).click();
+    for (const id of ids) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
+    }
+    const controls = page.locator('.bottom-nav a, [data-train-option], [data-copy], .button-link, .day-link')
+      .filter({ visible: true });
+    const undersized = await controls.evaluateAll(elements => elements.filter(element => {
+      const { width, height } = element.getBoundingClientRect();
+      return width < 44 || height < 44;
+    }).map(element => element.getAttribute('aria-label') || element.textContent.trim()));
+    expect(undersized, panel).toEqual([]);
+    if (panel === 'places') {
+      await expect(page.locator('#places .button-link').filter({ visible: true })).not.toHaveCount(0);
+    }
+    await expect(page.locator('.day-link').filter({ visible: true })).not.toHaveCount(0);
   }
   const download = page.getByRole('link', { name: '下载离线版 HTML' });
-  await download.scrollIntoViewIfNeeded();
-  const box = await download.boundingBox();
-  const nav = await page.locator('.bottom-nav').boundingBox();
-  expect(box.y + box.height).toBeLessThanOrEqual(nav.y);
-  for (const selector of ['.bottom-nav a', '[data-train-option]', '[data-copy]', '.button-link', '.day-link']) {
-    const boxes = await page.locator(selector).evaluateAll(items => items.map(item => item.getBoundingClientRect().height));
-    expect(boxes.every(height => height >= 44), selector).toBe(true);
-  }
+  await download.click({ trial: true });
 });
 
 test('JS关闭时交通正文和备用方案可见，原生导航与展开仍可用', async ({ browser }) => {
@@ -132,20 +174,23 @@ test('JS关闭时交通正文和备用方案可见，原生导航与展开仍可
   await expect(page.locator('#maruo-bus .travel-steps')).toBeVisible();
   await expect(page.locator('#fallback')).toContainText('14:31');
   await expect(page.locator('[data-train-controls]')).toBeHidden();
+  await page.locator('.bottom-nav a[href="#places"]').click();
   await page.locator('.island-options summary').click();
   await expect(page.locator('.island-options dl')).toBeVisible();
   await context.close();
 });
 
-test('键盘可切换后备、还原主线，底栏能跳至岛上玩法', async ({ page }) => {
+test('键盘可切换后备、还原主线，从地点栏可阅读保留原锚点的岛上玩法', async ({ page }) => {
   await page.goto('/day-two.html');
+  await page.locator('.bottom-nav a[href="#transport"]').click();
   await page.locator('[data-train-option="backup"]').focus();
   await page.keyboard.press('Space');
   await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
   await page.locator('[data-train-option="recommended"]').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-train-buffer]')).toHaveText('85分钟');
-  await page.locator('.bottom-nav a[href="#island"]').click();
-  await expect(page).toHaveURL(/#island$/);
-  await expect(page.locator('.bottom-nav a[href="#island"]')).toHaveAttribute('aria-current', 'location');
+  await page.locator('.bottom-nav a[href="#places"]').click();
+  await expect(page).toHaveURL(/#places$/);
+  await expect(page.locator('.bottom-nav a[href="#places"]')).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('#island')).toBeVisible();
 });

@@ -1,3 +1,4 @@
+import { mountGuide } from './guide-ui.mjs';
 import { CHECKLIST_IDS, readState, writeState, setMode, toggleCheck } from './model.mjs';
 import { getRouteStops } from './route.mjs';
 
@@ -17,7 +18,7 @@ const notes = {
 };
 const DINNER_TRANSFERS = {
   normal: ['御楼门 → 天文馆', '步行约10—15分钟；若直接从仙岩园出发，CityView车程约23分钟，候车另计'],
-  late: ['城山 → 天文馆', 'CityView环线车程约48分钟，会绕经仙岩园；候车与站台步行另计。也可现场打车，向司机确认耗时，晚餐按抵达时间顺延。']
+  late: ['城山 → 天文馆', 'CityView环线车程约48分钟，会绕经仙岩园；候车与站台步行另计。晚餐按抵达时间顺延。']
 };
 
 function renderDinnerTransfer() {
@@ -27,14 +28,14 @@ function renderDinnerTransfer() {
   document.querySelector('[data-dinner-transfer]').replaceChildren(document.createTextNode(title), description);
 }
 
-function render() {
+let guide;
+let renderedMode;
+
+function renderRoute() {
   routeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
   routeSections.forEach(section => { section.hidden = section.dataset.route !== state.mode; });
-  checkboxes.forEach(input => { input.checked = state.checked.includes(input.dataset.check); });
   document.querySelector('[data-mode-note]').textContent = notes[state.mode];
   renderDinnerTransfer();
-  document.querySelector('[data-progress]').textContent = `${state.checked.length} / ${CHECKLIST_IDS.length}`;
-  document.querySelector('progress').value = state.checked.length;
   const routeSummary = document.querySelector('[data-route-summary]');
   const stops = getRouteStops(state.mode);
   routeSummary.replaceChildren(...stops.map(stop => {
@@ -48,8 +49,15 @@ function render() {
     item.append(link);
     return item;
   }));
-  const saved = writeState(storage, state);
-  storageNote.textContent = saved
+  renderedMode = state.mode;
+}
+
+function render({ announce = false, save = true } = {}) {
+  if (renderedMode !== state.mode) renderRoute();
+  checkboxes.forEach(input => { input.checked = state.checked.includes(input.dataset.check); });
+  guide?.updateProgress(state.checked, CHECKLIST_IDS, { announce });
+  if (save) persistent = writeState(storage, state);
+  storageNote.textContent = persistent
     ? '已自动保存在当前浏览器；两个人的设备各自记录，不会互相同步。'
     : '浏览器无法保存，当前页面仍可勾选与切换；关闭或刷新后可能丢失。';
 }
@@ -61,38 +69,31 @@ routeButtons.forEach(button => button.addEventListener('click', () => {
 
 checkboxes.forEach(input => input.addEventListener('change', () => {
   state = toggleCheck(state, input.dataset.check);
-  render();
+  render({ announce: true });
 }));
 
-document.querySelectorAll('[data-copy]').forEach(button => {
-  button.hidden = false;
-  button.addEventListener('click', async () => {
-    const status = button.closest('[data-place]').querySelector('[data-copy-status]');
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy);
-      status.textContent = `已复制「${button.dataset.copy}」，可以粘贴到地图或给司机看。`;
-    } catch {
-      status.textContent = '未能自动复制，请长按上方日文名称手动复制，或直接点“地图导航”。';
+guide = mountGuide(document, {
+  onHistoryRestore(persisted) {
+    if (persisted && persistent) {
+      const latest = readState(storage);
+      persistent = latest.persistent;
+      if (persistent) {
+        const linkedMode = document.querySelector(':target')?.closest('[data-route]')?.dataset.route;
+        state = setMode(latest.state, linkedMode);
+      } else storage = null;
     }
-  });
+    render({ save: false });
+  },
+  beforeReveal(target) {
+    const mode = target.closest('[data-route]')?.dataset.route;
+    if (mode && state.mode !== mode) {
+      state = setMode(state, mode);
+      render();
+    }
+    const details = target.closest('.stop')?.querySelector('details');
+    if (details) details.open = true;
+  }
 });
-
-const navLinks = [...document.querySelectorAll('.bottom-nav a')];
-function markActive(id) {
-  navLinks.forEach(link => {
-    const active = link.getAttribute('href') === `#${id}`;
-    if (active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  });
-}
-navLinks.forEach(link => link.addEventListener('click', () => markActive(link.hash.slice(1))));
-if ('IntersectionObserver' in window) {
-  const observer = new IntersectionObserver(entries => {
-    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-    if (visible[0]) markActive(visible[0].target.id);
-  }, { rootMargin: '-10% 0px -60% 0px' });
-  navLinks.forEach(link => observer.observe(document.querySelector(link.hash)));
-}
-
 render();
+document.querySelector('[data-motion-toggle]').closest('label').hidden = false;
 document.querySelector('[data-route-controls]').hidden = false;

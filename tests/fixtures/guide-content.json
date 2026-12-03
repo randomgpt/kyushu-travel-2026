@@ -1,0 +1,241 @@
+{
+  "index.html": {
+    "fragmentIds": [
+      "top",
+      "hero-title",
+      "itinerary",
+      "itinerary-title",
+      "stop-airport",
+      "stop-hakata",
+      "stop-shinkansen",
+      "stop-hotel",
+      "stop-senganen",
+      "senganen-stop",
+      "stop-goromon",
+      "stop-shiroyama",
+      "stop-tenmonkan",
+      "transport",
+      "transport-title",
+      "before-travel",
+      "before-travel-title",
+      "airport-to-hakata",
+      "airport-to-hakata-title",
+      "airport-bus",
+      "hakata-to-kagoshima",
+      "hakata-to-kagoshima-title",
+      "train-reference",
+      "places",
+      "places-title",
+      "checklist",
+      "checklist-title",
+      "budget",
+      "budget-title"
+    ],
+    "stops": {
+      "normal": [
+        "stop-airport",
+        "stop-hakata",
+        "stop-shinkansen",
+        "stop-hotel",
+        "stop-senganen",
+        "stop-goromon",
+        "stop-tenmonkan"
+      ],
+      "late": [
+        "stop-airport",
+        "stop-hakata",
+        "stop-shinkansen",
+        "stop-hotel",
+        "stop-shiroyama",
+        "stop-tenmonkan"
+      ]
+    },
+    "travelSteps": {
+      "before-travel": 4,
+      "airport-to-hakata": 5,
+      "airport-bus": 3,
+      "hakata-to-kagoshima": 7
+    },
+    "sources": [
+      "https://www.klook.com/zh-CN/tetris/promo/kagoshima/",
+      "https://www.fukuoka-airport.jp/flight/transit/",
+      "https://timetable.jr-odekake.net/train-timetable/90891?date=20261206",
+      "https://timetable.jr-odekake.net/train-timetable/316331?date=20261206",
+      "https://timetable.jr-odekake.net/train-timetable/316341?date=20261206",
+      "https://www.senganen.jp/about/",
+      "https://www.senganen.jp/iso-access/",
+      "https://www.pref.kagoshima.jp/ab10/kyoiku-bunka/bunka/shinko/documents/114512_20240717141057-1.pdf",
+      "https://www.kagoshima-yokanavi.jp/cvb/education/10002",
+      "https://www.kagoshima-kankou.com/guide/10527",
+      "https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s4712.html",
+      "https://www.pref.kagoshima.jp/af08/kankou/inbaundo3.html",
+      "https://www.kagoshima-yokanavi.jp/storage/files/shares/pamphlet/universal-design/2026kagoshimacity-universal-tourism-guidebook.pdf",
+      "https://www.pref.kagoshima.jp/ab23/reimeikan/link/documents/6728_20250514115616-1.pdf",
+      "https://www.jorudan.co.jp/norikae/route/%E4%BB%99%E5%B7%8C%E5%9C%92_%E9%B9%BF%E5%85%90%E5%B3%B6.html",
+      "https://subway.city.fukuoka.lg.jp/hayakaken/fare/norikata/",
+      "https://subway.city.fukuoka.lg.jp/fare/pdf/renrakuA4Side.pdf",
+      "https://www.nishitetsu.jp/bus/rosen/akeito/",
+      "https://www.westjr.co.jp/global/en/timetable/pdf/station_hakata.pdf",
+      "https://www.klook.com/en-MY/blog/how-to-buy-japan-train-tickets-online/",
+      "https://www.klook.com/zh-CN/deals/?from_type=home&section_name=",
+      "https://www.jrkyushu.co.jp/english/guide/train_seat.html",
+      "https://www.jrkyushu.co.jp/english/guide/oversized_baggage.html",
+      "https://smart-ex.jp/en/entraining/qr/"
+    ],
+    "photoCredits": [
+      "https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg",
+      "https://commons.wikimedia.org/wiki/File:Sengan-en_4.jpg",
+      "https://creativecommons.org/licenses/by-sa/4.0/",
+      "https://commons.wikimedia.org/wiki/File:Tenmonkan_at_Night.jpg",
+      "https://creativecommons.org/licenses/by-sa/2.0/"
+    ],
+    "mapUrls": {
+      "仙巌園": "https://www.google.com/maps/search/?api=1&query=%E4%BB%99%E5%B7%8C%E5%9C%92%20%E9%B9%BF%E5%85%90%E5%B3%B6",
+      "鶴丸城 御楼門": "https://www.google.com/maps/search/?api=1&query=%E9%B6%B4%E4%B8%B8%E5%9F%8E%20%E5%BE%A1%E6%A5%BC%E9%96%80",
+      "城山展望台": "https://www.google.com/maps/search/?api=1&query=%E5%9F%8E%E5%B1%B1%E5%B1%95%E6%9C%9B%E5%8F%B0%20%E9%B9%BF%E5%85%90%E5%B3%B6",
+      "天文館通": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E6%96%87%E9%A4%A8%E9%80%9A%20%E9%B9%BF%E5%85%90%E5%B3%B6"
+    }
+  },
+  "day-two.html": {
+    "fragmentIds": [
+      "top",
+      "hero-title",
+      "itinerary",
+      "itinerary-title",
+      "stop-baggage",
+      "stop-shore",
+      "stop-yunohira",
+      "stop-footbath",
+      "stop-return",
+      "stop-jr",
+      "stop-maruo",
+      "stop-onsen",
+      "island",
+      "island-title",
+      "shore-guide",
+      "places",
+      "places-title",
+      "place-port",
+      "place-yunohira",
+      "transport",
+      "transport-title",
+      "ferry-guide",
+      "island-bus",
+      "jr-guide",
+      "maruo-bus",
+      "hotel-arrival",
+      "fallback",
+      "baggage-fallback",
+      "checklist",
+      "checklist-title"
+    ],
+    "stops": {
+      "main": [
+        "stop-baggage",
+        "stop-shore",
+        "stop-yunohira",
+        "stop-footbath",
+        "stop-return",
+        "stop-jr",
+        "stop-maruo",
+        "stop-onsen"
+      ]
+    },
+    "travelSteps": {
+      "ferry-guide": 5,
+      "island-bus": 5,
+      "jr-guide": 4,
+      "maruo-bus": 4,
+      "fallback": 5
+    },
+    "timetables": {
+      "island-bus": [
+        [
+          "站名",
+          "09:30港发 B线",
+          "10:00港发 A线",
+          "10:30港发 B线"
+        ],
+        [
+          "桜岛港（始发）",
+          "09:30",
+          "10:00",
+          "10:30"
+        ],
+        [
+          "游客中心",
+          "09:36",
+          "10:06",
+          "10:36"
+        ],
+        [
+          "乌岛",
+          "09:39",
+          "10:09",
+          "10:39"
+        ],
+        [
+          "赤水广场",
+          "09:41",
+          "10:11",
+          "10:41"
+        ],
+        [
+          "汤之平",
+          "10:10",
+          "10:40",
+          "11:10"
+        ],
+        [
+          "桜岛港",
+          "10:25",
+          "10:55",
+          "11:25"
+        ]
+      ]
+    },
+    "sources": [
+      "https://www.kagoshima-kankou.com/guide/70116",
+      "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/10/19b0ccb7636fddf90a1cda2a24229445.pdf",
+      "https://www.kotsu-city-kagoshima.jp/howto/",
+      "https://www.city.kagoshima.lg.jp/sakurajima-ferry/koro-jikoku/documents/202510heijitujikokuhyou2.pdf",
+      "https://www.city.kagoshima.lg.jp/sakurajima-ferry/howtouse/hajimete.html",
+      "https://www.kagoshima-yokanavi.jp/article/to-sakurajima",
+      "https://www.jrkyushu-timetable.jp/sp/2612/0004/00047701.html?d=20261207&t=2900702",
+      "https://www.jrkyushu-timetable.jp/sp/2612/0033/00335301.html?d=20261207&t=2900702",
+      "https://www.jrkyushu-timetable.jp/sp/2612/0032/00325101.html?d=20261207&t=2900702",
+      "https://www.city-kirishima.jp/kikaku/kurashi/kotsukikan/bus/documents/20261001citybus.pdf",
+      "https://www.city-kirishima.jp/kikaku/kurashi/kotsukikan/bus/jikokuhyo.html",
+      "https://visitor.sakurajima.gr.jp/guide.html",
+      "https://visitor.sakurajima.gr.jp/facility.html",
+      "https://www.sakurajima.gr.jp/spot/4094.html",
+      "https://www.kagoshima-yokanavi.jp/spot/10025",
+      "https://www.kagoshima-yokanavi.jp/spot/10047",
+      "https://www.sakurajima.gr.jp/spot/4093.html",
+      "https://www.megumikan.jp/お食事処/",
+      "https://www.kirishima-kokusai.com/access/",
+      "https://ryokojin.com/faq"
+    ],
+    "photoCredits": [
+      "https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg",
+      "https://creativecommons.org/licenses/by-sa/4.0/"
+    ],
+    "mapUrls": {
+      "桜島港フェリーターミナル": "https://www.google.com/maps/search/?api=1&query=桜島港フェリーターミナル",
+      "桜島ビジターセンター": "https://www.google.com/maps/search/?api=1&query=桜島ビジターセンター",
+      "湯之平展望所": "https://www.google.com/maps/search/?api=1&query=湯之平展望所+桜島",
+      "桜島溶岩なぎさ公園足湯": "https://www.google.com/maps/search/?api=1&query=桜島溶岩なぎさ公園足湯",
+      "国分駅（鹿児島県）": "https://www.google.com/maps/search/?api=1&query=国分駅+鹿児島県",
+      "丸尾 バス停（霧島市）": "https://www.google.com/maps/search/?api=1&query=丸尾+バス停+霧島市"
+    }
+  },
+  "overview.html": {
+    "fragmentIds": [
+      "top",
+      "overview-title",
+      "daily-guides",
+      "guides-title",
+      "save-title"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+.overview-header-label { font-size: 12px; }
+.overview-hero { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.5fr); gap: 36px; align-items: center; padding: 42px 0 14px; }
+.overview-intro h1 { margin-top: 12px; }
+.overview-lead { margin-top: 16px; color: var(--muted); }
+.overview-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; font-size: 12px; color: var(--muted); }
+.overview-meta span + span { border-left: 1px solid var(--line); padding-left: 12px; }
+.overview-photo img { width: 100%; height: auto; border-radius: 13px; }
+.overview-photo figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; font-size: 11px; color: var(--muted); }
+.overview-section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 15px; margin: 30px 0 16px; }
+.overview-section-heading h2 { margin-top: 5px; }
+.overview-section-heading > p { color: var(--muted); font-size: 12px; }
+.guide-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.guide-card, .planned-card { display: grid; height: 100%; grid-template-columns: auto minmax(0,1fr); gap: 5px 18px; align-content: center; padding: 18px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.guide-card { background: var(--card); }
+.guide-date { grid-column: 1; grid-row: 1/4; align-self: center; padding-right: 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column-reverse; }
+.guide-date time { font-size: 32px; font-weight: 700; line-height: 1.2; color: #a83d2b; font-variant-numeric: tabular-nums; }
+.guide-date > span, .guide-status { font-size: 11px; color: var(--brown); }
+.guide-card h3 { font-size: 20px; }
+.guide-description { font-size: 14px; color: var(--muted); }
+.guide-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; grid-column: 1/-1; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--brown); font-size: 12px; }
+.guide-bottom strong { color: #a73b2a; }
+.planned-card { background: #f6f2eb; padding-block: 13px; }
+.planned-card h3 { font-size: 16px; font-weight: 550; }
+.planned-card .guide-date time { color: #796657; font-size: 24px; }
+.overview-save { margin: 32px 0 20px; padding: 20px; border-radius: 13px; background: var(--soft); font-size: 14px; }
+.overview-save h2 { font-size: 22px; margin: 6px 0 12px; }
+.overview-save p + p, .overview-credits p { margin-top: 10px; }
+.overview-credits p:last-child { margin-bottom: 16px; }
+.overview-footer { padding: 10px 0 max(32px,env(safe-area-inset-bottom)); }
+@media (hover: hover) { .guide-card:hover { border-color: #bb8e70; background: #fff9f0; } }
+@media (max-width: 700px) {
+  .overview-hero { grid-template-columns: minmax(0,1fr); gap: 20px; padding: 26px 0 0; }
+  .overview-hero h1 { font-size: 31px; }
+  .overview-header-label { font-size: 11px; }
+  .guide-grid { grid-template-columns: minmax(0,1fr); }
+  .guide-card, .planned-card { gap: 5px 12px; padding-inline: 15px; }
+}

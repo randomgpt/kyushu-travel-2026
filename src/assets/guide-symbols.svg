@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+  <symbol id="guide-paw" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><ellipse cx="4.5" cy="8" rx="2.3" ry="3.3" transform="rotate(-24 4.5 8)"/><ellipse cx="9.5" cy="5" rx="2.1" ry="3.2"/><ellipse cx="15" cy="5" rx="2.1" ry="3.2"/><ellipse cx="20" cy="8" rx="2.2" ry="3.2" transform="rotate(24 20 8)"/><path d="M5.4 17c0-3 2.5-4 3.9-6.2 1.6-2.3 4.4-2.3 6 0 1.4 2.2 3.7 3.3 3.7 6.2 0 3.4-2.8 4.1-5 3.1-1.5-.6-2.5-.6-4 0-2.4 1-4.6.2-4.6-3.1Z"/></g></symbol>
+  <symbol id="guide-map" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17"/></symbol>
+  <symbol id="guide-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.1M3 12h.1M3 19h.1"/></symbol>
+  <symbol id="guide-train" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="16" rx="4"/><path d="M5 10h14M12 3v7M8 19l-3 3m11-3 3 3M8 14h1m6 0h1"/></symbol>
+  <symbol id="guide-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="16" rx="3"/><path d="M4 11h16M8 6h8M7 15h2m6 0h2M6 19v2m12-2v2M2 7v4m20-4v4"/></symbol>
+  <symbol id="guide-pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.3-7.5 11.5-7.5 11.5S4.5 15.3 4.5 10a7.5 7.5 0 1 1 15 0Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+  <symbol id="guide-check" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="17" rx="2.5"/><rect x="9" y="2.5" width="6" height="4" rx="1"/><path d="m8.5 13 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="guide-flag" viewBox="0 0 24 24"><path d="M5 22V3m0 1q4-3 8 0t7-1v10q-4 3-8 0t-7 1"/></symbol>
+</svg>

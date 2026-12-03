@@ -37,10 +37,19 @@ test('存储成功可读回路线和清单，键名隔离到本次旅行', () =>
   const entries = new Map();
   const storage = { getItem: key => entries.get(key) ?? null, setItem: (key, value) => entries.set(key, value) };
   const state = { version: 1, mode: 'late', checked: ['maps'] };
+  assert.deepEqual(readState(storage), { state: { version: 1, mode: 'normal', checked: [] }, persistent: true });
   assert.equal(writeState(storage, state), true);
   assert.equal(entries.has(STORAGE_KEY), true);
   assert.deepEqual(readState(storage), { state, persistent: true });
 });
+
+for (const saved of ['{bad', '{"version":2,"mode":"late","checked":["maps"]}']) {
+  test(`读取不兼容记录后只使用内存：${saved}`, () => {
+    assert.deepEqual(readState({ getItem: () => saved }), {
+      state: { version: 1, mode: 'normal', checked: [] }, persistent: false
+    });
+  });
+}
 
 test('隐私模式或额度不足时返回无法保存，状态操作仍能进行', () => {
   const storage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('quota'); } };

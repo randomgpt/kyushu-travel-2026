@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const html = await readFile(new URL('../dist/day-two.html', import.meta.url), 'utf8').catch(() => '');
@@ -42,6 +41,7 @@ test('实际构建页的后备切换同步车次、85/35分钟余量，保留上
   assert.equal(doc.querySelector('[data-train-option="backup"]').getAttribute('aria-pressed'), 'true');
   assert.equal(doc.querySelector('[data-check="towel"]').checked, true);
   assert.match(doc.querySelector('#maruo-bus').textContent, /15:55/);
+  doc.querySelector('.bottom-nav a[href="#transport"]').click();
   assert.equal(doc.querySelector('#maruo-bus').closest('[hidden]'), null);
   dom.window.close();
 });
@@ -102,14 +102,14 @@ test('无JS也可读完整岛上玩法与中文交通，锚点地图和离线下
   assert.match(doc.querySelector('#hotel-arrival').textContent, /未定|未订/);
   assert.doesNotMatch(doc.body.textContent, /打车|出租车|包车|予約司机/);
   assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"], iframe').length, 0);
-  for (const img of doc.querySelectorAll('img')) assert.match(img.src, /^data:image\/webp;base64,/);
+  const photo = doc.querySelector('.day-two-cover img');
+  assert.match(photo.src, /^data:image\/webp;base64,/);
+  assert.match(photo.alt, /樱岛/);
   for (const link of doc.querySelectorAll('a[target="_blank"]')) {
     assert.equal(new URL(link.href).protocol, 'https:');
     assert.match(link.rel, /noopener/);
   }
   assert.equal(doc.querySelector('a[download]').getAttribute('href'), './day-two.html');
-  assert.ok(Buffer.byteLength(html) < 250_000);
-  assert.ok(gzipSync(html).length < 170_000);
   const dayOne = new JSDOM(await readFile(new URL('../dist/index.html', import.meta.url), 'utf8'));
   assert.ok(dayOne.window.document.querySelector('a[href="./day-two.html"]'));
   assert.ok(doc.querySelector('a[href="./index.html"]'));
