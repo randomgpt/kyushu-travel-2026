@@ -4,6 +4,28 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 for (const width of [320, 390, 1280]) {
+  test(`${width}px 七县封面完整显示，手机不裁掉两侧景物`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/overview.html');
+    const img = page.locator('.overview-photo img');
+    await img.evaluate(image => image.decode());
+    const picture = await img.evaluate(image => {
+      const box = image.getBoundingClientRect();
+      return { native: image.naturalWidth / image.naturalHeight, displayed: box.width / box.height };
+    });
+    expect(picture.native).toBeCloseTo(2, 2);
+    expect(picture.displayed).toBeCloseTo(picture.native, 2);
+    await expect(img).toHaveAttribute('alt', /熊本熊/);
+    for (const prefecture of ['福冈', '佐贺', '长崎', '熊本', '大分', '宫崎', '鹿儿岛']) {
+      await expect(img).toHaveAttribute('alt', new RegExp(prefecture));
+    }
+    const caption = await page.locator('.overview-photo figcaption').boundingBox();
+    const imageBox = await img.boundingBox();
+    expect(caption.y).toBeGreaterThanOrEqual(imageBox.y + imageBox.height - 1);
+  });
+}
+
+for (const width of [320, 390, 1280]) {
   test(`${width}px 总览到每日往返，页头不溢出且入口可触摸`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/overview.html');

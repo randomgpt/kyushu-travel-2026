@@ -5,10 +5,10 @@
 .overview-lead { margin-top: 20px; font-size: 15px; line-height: 1.85; color: var(--muted); }
 .overview-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .overview-meta span + span { padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); }
-.overview-photo { height: 290px; position: relative; overflow: hidden; border-radius: 4px; }
-.overview-photo img { width: 100%; height: 100%; object-fit: cover; }
-.overview-photo figcaption { position: absolute; left: 14px; bottom: 14px; padding: 9px 12px; font-size: 12px; background: white; color: var(--blue); }
-.overview-photo figcaption span { display: block; color: var(--muted); font-size: 10px; }
+.overview-photo { min-width: 0; }
+.overview-photo img { width: 100%; height: auto; border-radius: 4px; }
+.overview-photo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding-top: 9px; font-size: 11px; color: var(--blue); }
+.overview-photo figcaption span { color: var(--muted); font-size: 10px; }
 .overview-days { scroll-margin-top: 24px; }
 .overview-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding: 24px 0 22px; border-top: 1px solid var(--line); }
 .overview-section-heading h2 { margin-top: 6px; font-size: 23px; letter-spacing: .02em; }
@@ -52,9 +52,8 @@
   .overview-intro h1 { margin-top: 10px; font-size: 30px; }
   .overview-lead { margin-top: 14px; font-size: 13px; line-height: 1.8; }
   .overview-meta { margin-top: 16px; font-size: 11px; }
-  .overview-photo { height: 160px; }
-  .overview-photo figcaption { left: 10px; bottom: 10px; padding: 6px 10px; font-size: 10px; }
-  .overview-photo figcaption span { display: none; }
+  .overview-photo figcaption { padding-top: 8px; font-size: 10px; }
+  .overview-photo figcaption span { font-size: 9px; }
   .overview-section-heading { align-items: start; padding: 22px 0 18px; }
   .overview-section-heading .eyebrow { font-size: 10px; }
   .overview-section-heading h2 { font-size: 20px; }
