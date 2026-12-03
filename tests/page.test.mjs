@@ -170,6 +170,22 @@ test('读取失败但写入可用时不覆盖已有记录，切换只在内存�
   dom.window.close();
 });
 
+for (const saved of ['{bad', '{"version":2,"mode":"late","checked":["maps"]}']) {
+  test(`第一天首次打开和操作后均保留不兼容记录：${saved}`, t => {
+    const { dom, doc, window } = openPage({ saved });
+    t.after(() => dom.window.close());
+    assert.equal(window.localStorage.getItem(key), saved);
+    assert.equal(doc.querySelector('[data-progress]').textContent, '0 / 6');
+    assert.match(doc.querySelector('[data-storage-note]').textContent, /无法保存/);
+    doc.querySelector('[data-mode="late"]').click();
+    doc.querySelector('[data-check="maps"]').click();
+    assert.equal(doc.querySelector('[data-route="late"]').hidden, false);
+    assert.equal(doc.querySelector('[data-check="maps"]').checked, true);
+    assert.equal(doc.querySelector('[data-progress]').textContent, '1 / 6');
+    assert.equal(window.localStorage.getItem(key), saved);
+  });
+}
+
 test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚本图片', () => {
   const { dom, doc } = openPage({ url: 'file:///travel/index.html' });
   assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"]').length, 0);

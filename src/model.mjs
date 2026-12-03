@@ -3,11 +3,10 @@ export const CHECKLIST_IDS = ['hotel', 'tickets', 'train', 'baggage', 'documents
 
 const initialState = () => ({ version: 1, mode: 'normal', checked: [] });
 
-/** 验证浏览器中的不可信数据，不恢复未知字段。 */
-export function restoreState(raw) {
+function parseState(raw) {
   try {
     const value = JSON.parse(raw);
-    if (!value || value.version !== 1) return initialState();
+    if (!value || value.version !== 1) return null;
     return {
       version: 1,
       mode: value.mode === 'late' ? 'late' : 'normal',
@@ -16,8 +15,13 @@ export function restoreState(raw) {
         : []
     };
   } catch {
-    return initialState();
+    return null;
   }
+}
+
+/** 验证浏览器中的不可信数据，不恢复未知字段。 */
+export function restoreState(raw) {
+  return parseState(raw) ?? initialState();
 }
 
 export function setMode(state, mode) {
@@ -37,7 +41,10 @@ export function toggleCheck(state, id) {
 export function readState(storage) {
   try {
     if (!storage) return { state: initialState(), persistent: false };
-    return { state: restoreState(storage.getItem(STORAGE_KEY)), persistent: true };
+    const raw = storage.getItem(STORAGE_KEY);
+    if (raw === null) return { state: initialState(), persistent: true };
+    const state = parseState(raw);
+    return { state: state ?? initialState(), persistent: state !== null };
   } catch {
     return { state: initialState(), persistent: false };
   }

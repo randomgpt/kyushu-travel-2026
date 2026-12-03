@@ -29,14 +29,13 @@ function renderDinnerTransfer() {
 }
 
 let guide;
+let renderedMode;
 
-function render(announce = false) {
+function renderRoute() {
   routeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
   routeSections.forEach(section => { section.hidden = section.dataset.route !== state.mode; });
-  checkboxes.forEach(input => { input.checked = state.checked.includes(input.dataset.check); });
   document.querySelector('[data-mode-note]').textContent = notes[state.mode];
   renderDinnerTransfer();
-  guide?.updateProgress(state.checked, CHECKLIST_IDS, { announce });
   const routeSummary = document.querySelector('[data-route-summary]');
   const stops = getRouteStops(state.mode);
   routeSummary.replaceChildren(...stops.map(stop => {
@@ -50,8 +49,15 @@ function render(announce = false) {
     item.append(link);
     return item;
   }));
-  const saved = writeState(storage, state);
-  storageNote.textContent = saved
+  renderedMode = state.mode;
+}
+
+function render({ announce = false, save = true } = {}) {
+  if (renderedMode !== state.mode) renderRoute();
+  checkboxes.forEach(input => { input.checked = state.checked.includes(input.dataset.check); });
+  guide?.updateProgress(state.checked, CHECKLIST_IDS, { announce });
+  if (save) persistent = writeState(storage, state);
+  storageNote.textContent = persistent
     ? '已自动保存在当前浏览器；两个人的设备各自记录，不会互相同步。'
     : '浏览器无法保存，当前页面仍可勾选与切换；关闭或刷新后可能丢失。';
 }
@@ -63,10 +69,21 @@ routeButtons.forEach(button => button.addEventListener('click', () => {
 
 checkboxes.forEach(input => input.addEventListener('change', () => {
   state = toggleCheck(state, input.dataset.check);
-  render(true);
+  render({ announce: true });
 }));
 
 guide = mountGuide(document, {
+  onHistoryRestore(persisted) {
+    if (persisted && persistent) {
+      const latest = readState(storage);
+      persistent = latest.persistent;
+      if (persistent) {
+        const linkedMode = document.querySelector(':target')?.closest('[data-route]')?.dataset.route;
+        state = setMode(latest.state, linkedMode);
+      } else storage = null;
+    }
+    render({ save: false });
+  },
   beforeReveal(target) {
     const mode = target.closest('[data-route]')?.dataset.route;
     if (mode && state.mode !== mode) {

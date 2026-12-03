@@ -11,7 +11,7 @@ const checks = [...document.querySelectorAll('[data-check]')];
 
 let guide;
 
-function render(announce = false) {
+function render({ announce = false, save = true } = {}) {
   const train = getTrainOption(state.train);
   trainButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.trainOption === state.train)));
   document.querySelector('[data-train-name]').textContent = train.name;
@@ -27,7 +27,8 @@ function render(announce = false) {
     : '推荐方案：14:30到国分，有时间找站牌、休息和补充食物。15:35回到①号站牌候车。';
   checks.forEach(input => { input.checked = state.checked.includes(input.dataset.check); });
   guide?.updateProgress(state.checked, DAY_TWO_CHECKS, { announce });
-  document.querySelector('[data-storage-note]').textContent = writeDayTwoState(storage, state)
+  if (save) persistent = writeDayTwoState(storage, state);
+  document.querySelector('[data-storage-note]').textContent = persistent
     ? '已保存在当前浏览器，与第一天分开记录；同行两人的手机各自保存。'
     : '浏览器无法保存；本页仍可切换和勾选，刷新或关闭后记录可能丢失。';
 }
@@ -38,10 +39,20 @@ trainButtons.forEach(button => button.addEventListener('click', () => {
 }));
 checks.forEach(input => input.addEventListener('change', () => {
   state = updateDayTwoState(state, { type: 'check', value: input.dataset.check });
-  render(true);
+  render({ announce: true });
 }));
 
-guide = mountGuide(document);
+guide = mountGuide(document, {
+  onHistoryRestore(persisted) {
+    if (persisted && persistent) {
+      const latest = readDayTwoState(storage);
+      persistent = latest.persistent;
+      if (persistent) state = latest.state;
+      else storage = null;
+    }
+    render({ save: false });
+  }
+});
 render();
 document.querySelector('[data-motion-toggle]').closest('label').hidden = false;
 document.querySelector('[data-train-controls]').hidden = false;

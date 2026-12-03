@@ -24,13 +24,13 @@ function mountMotion(doc, win) {
   let { preference, storage } = readMotion(win);
 
   const apply = () => {
+    if (toggle) toggle.checked = preference?.motion ?? true;
     const shouldAnimate = canAnimate(reducedMotion?.matches ?? false, preference);
     doc.body.dataset.motion = shouldAnimate ? 'on' : 'off';
     doc.documentElement.style.scrollBehavior = shouldAnimate ? 'smooth' : 'auto';
   };
 
   if (toggle) {
-    toggle.checked = preference?.motion ?? true;
     toggle.addEventListener('change', () => {
       preference = { version: 1, motion: toggle.checked };
       apply();
@@ -44,6 +44,14 @@ function mountMotion(doc, win) {
   if (reducedMotion?.addEventListener) reducedMotion.addEventListener('change', apply);
   else reducedMotion?.addListener?.(apply);
   apply();
+  return persisted => {
+    if (persisted && storage) {
+      const latest = readMotion(win);
+      storage = latest.storage;
+      if (storage) preference = latest.preference;
+    }
+    apply();
+  };
 }
 
 function mountProgress(doc) {
@@ -123,15 +131,23 @@ function mountCopy(doc, win) {
 
 /**
  * @param {Document} doc
- * @param {import('./guide-navigation.mjs').PanelOptions} [options]
+ * @param {import('./guide-navigation.mjs').PanelOptions & {onHistoryRestore?: (persisted: boolean) => void}} [options]
  * @returns {{updateProgress: UpdateProgress}}
  */
 export function mountGuide(doc, options) {
   const win = doc.defaultView;
   if (win) {
-    mountMotion(doc, win);
+    const restoreMotion = mountMotion(doc, win);
     mountPanels(doc, options);
     mountCopy(doc, win);
+    win.addEventListener('pageshow', ({ persisted }) => {
+      if (!persisted && win.performance?.getEntriesByType?.('navigation')[0]?.type !== 'back_forward') return;
+      // 历史遍历结束后，浏览器才完成原生表单值的恢复。
+      win.setTimeout(() => {
+        restoreMotion?.(persisted);
+        options?.onHistoryRestore?.(persisted);
+      }, 0);
+    });
   }
   return { updateProgress: mountProgress(doc) };
 }
