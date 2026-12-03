@@ -39,6 +39,17 @@ async function expectTouchTargets(locator) {
   expect(undersized).toEqual([]);
 }
 
+test('从周游巴士说明可直达樱岛玩法', async ({ page }) => {
+  await page.goto('/day-two.html#island-bus');
+  const link = page.locator('#island-bus').getByRole('link', { name: '樱岛怎么玩' });
+  await expect(link).toBeVisible();
+  await expectTouchTargets(link);
+  await link.click();
+  await expect(page).toHaveURL(/#island$/);
+  await expectActivePanel(page, 'places');
+  await expect(page.getByRole('heading', { name: '樱岛具体怎么玩' })).toBeInViewport();
+});
+
 for (const day of days) {
   for (const width of viewportWidths) {
     test(`${day.path} ${width}px 可逐栏浏览，页尾入口不被底栏盖住`, async ({ page }) => {
