@@ -173,6 +173,7 @@ test('八项清单以八为分母并能切换到完成角色', t => {
 
   updateProgress(DAY_TWO_IDS, DAY_TWO_IDS, { announce: true });
   assertProgress(doc, { completed: 8, total: 8, percent: '100%', scene: 'complete' });
+  assert.equal(doc.querySelector('[data-guide-progress]').hasAttribute('data-progress-announce'), true);
   assert.ok(liveText(doc).includes(COMPLETION_MESSAGE), '刚完成清单时应播报');
 });
 
@@ -182,6 +183,7 @@ test('静默恢复满格时仍显示完成状态，取消一项后退回欢迎�
   updateProgress(DAY_ONE_IDS, DAY_ONE_IDS, { announce: false });
 
   assertProgress(doc, { completed: 6, total: 6, percent: '100%', scene: 'complete' });
+  assert.equal(doc.querySelector('[data-guide-progress]').hasAttribute('data-progress-announce'), false);
   assert.equal(doc.querySelector('[data-progress-message]').textContent, COMPLETION_MESSAGE);
   assert.equal(liveText(doc).includes(COMPLETION_MESSAGE), false, '恢复满格时应保持完成播报静默');
 
@@ -262,11 +264,13 @@ test('用户开关与系统动态变化都能关闭导航平滑滚动', async t 
   const toggle = doc.querySelector('[data-motion-toggle]');
 
   await navigate(doc, 'transport');
+  assert.equal(doc.body.dataset.motion, 'on');
   assert.equal(requestedSmoothScroll(doc, scrolls), true);
 
   scrolls.length = 0;
   toggle.click();
   await navigate(doc, 'places');
+  assert.equal(doc.body.dataset.motion, 'off');
   assert.equal(requestedSmoothScroll(doc, scrolls), false);
   assert.deepEqual(JSON.parse(readStored(UI_KEY)), { version: 1, motion: false });
 
@@ -274,12 +278,14 @@ test('用户开关与系统动态变化都能关闭导航平滑滚动', async t 
   toggle.click();
   changeReducedMotion(true);
   await navigate(doc, 'checklist');
+  assert.equal(doc.body.dataset.motion, 'off');
   assert.equal(requestedSmoothScroll(doc, scrolls), false);
   assert.deepEqual(JSON.parse(readStored(UI_KEY)), { version: 1, motion: true });
 
   scrolls.length = 0;
   changeReducedMotion(false);
   await navigate(doc, 'itinerary');
+  assert.equal(doc.body.dataset.motion, 'on');
   assert.equal(requestedSmoothScroll(doc, scrolls), true);
   assertDailyRecords(readStored);
   assert.deepEqual(errors, []);

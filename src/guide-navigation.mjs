@@ -43,6 +43,7 @@ export function mountPanels(doc, { beforeReveal } = {}) {
   if (!window || !panels.length) return;
 
   const navLinks = doc.querySelectorAll('[data-guide-nav] a[href]');
+  let preparedHref;
 
   function reveal(target) {
     if (target) beforeReveal?.(target);
@@ -67,12 +68,16 @@ export function mountPanels(doc, { beforeReveal } = {}) {
     const target = findTarget(doc, link.hash);
     if (!target) return;
 
-    event.preventDefault();
-    if (link.href !== window.location.href) window.history.pushState(window.history.state, '', link.href);
+    // Let native fragment navigation set the keyboard focus starting point.
     reveal(target);
-    target.scrollIntoView?.();
+    preparedHref = link.href;
   });
 
-  window.addEventListener('hashchange', revealFromLocation);
+  window.addEventListener('hashchange', event => {
+    if (event.newURL !== window.location.href) return;
+    const alreadyRevealed = event.newURL === preparedHref;
+    preparedHref = undefined;
+    if (!alreadyRevealed) revealFromLocation();
+  });
   revealFromLocation();
 }

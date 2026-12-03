@@ -128,9 +128,16 @@ test('点击行程内的同页深链时，回调先于栏目显示和祖先展�
     }
   });
 
+  let defaultPrevented;
+  window.addEventListener('click', event => {
+    defaultPrevented = event.defaultPrevented;
+    assertPanel(doc, 'transport');
+    assertDeepTargetOpen(doc, 'deep-step');
+  }, { once: true });
   doc.querySelector('a[href="#deep-step"]').click();
   await allowDefaultNavigation(window);
 
+  assert.equal(defaultPrevented, false, '深链应保留浏览器的原生片段导航');
   assert.equal(window.location.hash, '#deep-step');
   assert.deepEqual(calls, [{ hidden: true, innerOpen: false, outerOpen: false }]);
   assertPanel(doc, 'transport');
