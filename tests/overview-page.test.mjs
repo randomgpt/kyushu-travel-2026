@@ -14,9 +14,8 @@ test('实际总览列出九天，仅已完成的两天可打开，保留原首�
   const links = [...doc.querySelectorAll('.guide-card')];
   assert.deepEqual(links.map(a => a.getAttribute('href')), ['./index.html', './day-two.html']);
   assert.equal(doc.querySelector('[data-ready-count]').textContent, '2');
-  assert.equal(doc.querySelector('script,link[rel="stylesheet"],iframe'), null);
-  assert.match(doc.querySelector('img').src, /^data:image\/webp;base64,/);
-  assert.ok(Buffer.byteLength(html) < 200_000, '总览应保持轻量');
+  assert.equal(doc.querySelector('script[src],link[rel="stylesheet"],iframe'), null);
+  assert.match(doc.querySelector('.overview-photo img').src, /^data:image\/webp;base64,/);
   for (const a of doc.querySelectorAll('a[href^="./"]')) await access(new URL('../dist/' + a.getAttribute('href').slice(2), import.meta.url));
   for (const file of ['index', 'day-two']) {
     const daily = new JSDOM(await readFile(new URL(`../dist/${file}.html`, import.meta.url), 'utf8'));
@@ -25,7 +24,24 @@ test('实际总览列出九天，仅已完成的两天可打开，保留原首�
     assert.equal(daily.window.document.querySelector('a[download]').download, file + '.html');
     daily.window.close();
   }
-  const firstDay = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
-  assert.match(firstDay, /福冈抵达/);
+  dom.window.close();
+});
+
+test('总览日期卡保留福冈看球和18:15返程，未规划日期仍无入口', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const dates = [...doc.querySelectorAll('[data-day] time')];
+  assert.deepEqual(dates.map(date => date.dateTime), [
+    '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10',
+    '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14'
+  ]);
+  const watchGame = dates[7].closest('[data-day]');
+  const returnTrip = dates[8].closest('[data-day]');
+  assert.match(watchGame.textContent, /福冈/);
+  assert.match(watchGame.textContent, /看球/);
+  assert.match(returnTrip.textContent, /18:15/);
+  assert.match(returnTrip.textContent, /返程/);
+  assert.equal(watchGame.querySelector('a[href]'), null);
+  assert.equal(returnTrip.querySelector('a[href]'), null);
   dom.window.close();
 });

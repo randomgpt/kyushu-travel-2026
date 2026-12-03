@@ -1,94 +1,34 @@
-.day-two-cover { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 30px; }
-.day-two-cover figure { position: relative; min-width: 0; overflow: hidden; border-radius: 4px; height: 320px; background: var(--pale); }
-.day-two-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%; }
-.day-two-cover figcaption { position: absolute; bottom: 18px; left: 18px; padding: 10px 14px; background: white; color: var(--blue); font-size: 12px; letter-spacing: .08em; }
-.day-two-cover figcaption span { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); letter-spacing: .02em; }
-.cover-note { align-self: center; padding: 18px 0; }
-.cover-note ol { list-style: none; margin: 15px 0 20px; padding: 0; }
-.cover-note li { display: flex; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
-.cover-note li span { font-size: 11px; color: var(--muted); }
-.cover-note li strong { font-size: 16px; font-weight: 500; }
-.cover-note > p:last-child { font-size: 12px; color: var(--muted); line-height: 1.9; }
-.day-two-assumption { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 22px; padding: 18px 0; margin-top: 20px; border-bottom: 1px solid var(--line); }
-.day-two-assumption strong { font-size: 13px; font-weight: 500; color: var(--blue); }
-.day-two-assumption p, .section-intro { font-size: 13px; color: var(--muted); line-height: 1.9; }
-.day-two .stop-body a, .day-two .travel-panel a { overflow-wrap: anywhere; }
-.island-guide { padding: 22px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
-.island-guide h3 { font-size: 19px; font-weight: 600; line-height: 1.6; }
-.island-guide > p:not(.place-label), .reading-list { margin-top: 12px; font-size: 14px; line-height: 1.9; }
-.reading-list { padding-left: 20px; }
-.reading-list li { padding: 4px 0; }
-.reading-list strong { font-weight: 550; }
-.island-options { border-bottom: 1px solid var(--line); }
-.island-options summary { position: relative; min-height: 52px; padding: 15px 26px 15px 0; font-size: 13px; color: var(--blue); list-style: none; }
-.island-options summary::-webkit-details-marker { display: none; }
-.island-options summary::after { content: "+"; position: absolute; right: 4px; top: 12px; font-size: 18px; }
-.island-options[open] summary::after { content: "−"; }
-.island-options > div { font-size: 13px; line-height: 1.85; padding-bottom: 18px; }
-.island-options dl { margin: 12px 0 0; }
-.island-options dl > div { padding: 12px 0; border-top: 1px solid var(--line); }
-.island-options dt { font-weight: 550; }
-.island-options dd { margin: 5px 0 0; color: var(--muted); }
-.day-two .travel-panel > .travel-callout { font-size: 12px; line-height: 1.85; color: var(--muted); }
-.day-two .travel-panel { margin-top: 28px; }
-.day-two-rail { margin-top: 16px; }
-.buffer-note { margin: 18px 0 12px; font-size: 12px; line-height: 1.7; color: var(--muted); }
-.buffer-note strong { display: block; font-size: 25px; font-weight: 500; color: var(--blue); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.timetable-wrap { width: 100%; margin-top: 18px; }
-.day-two-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; line-height: 1.7; font-variant-numeric: tabular-nums; }
-.day-two-table caption { padding: 0 0 10px; text-align: left; font-size: 11px; color: var(--muted); }
-.day-two-table th, .day-two-table td { padding: 10px 4px; text-align: center; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.day-two-table th { font-weight: 500; }
-.day-two-table th:first-child { text-align: left; width: 28%; }
-.day-two-table thead th { font-size: 10px; color: var(--muted); background: #f5f8fa; }
-.day-two-table tbody tr:nth-last-child(-n+2) { color: var(--blue); background: #f7fafc; }
-.day-two .travel-phrase { font-size: 13px; overflow-wrap: anywhere; }
-.hotel-options > div { margin-top: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-.hotel-options strong { font-size: 14px; font-weight: 550; }
-.hotel-options p { margin-top: 6px; font-size: 13px; line-height: 1.85; }
-.hotel-options a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); }
-.fallback-panel { border-top: 2px solid #d8bd8e; }
-@media (max-width: 940px) {
-  .day-two-cover { gap: 22px; }
-  .cover-note li { gap: 10px; }
-  .cover-note li strong { font-size: 14px; }
-}
+.day-two-cover { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 28px; align-items: center; }
+.cover-note ol { padding: 0; margin: 12px 0; list-style: none; }
+.cover-note li { display: flex; align-items: baseline; gap: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.cover-note li span { color: var(--brown); font-size: 12px; }
+.cover-note > p:last-child, .day-two-assumption, .reading-list, .hotel-options p { color: var(--muted); }
+.day-two-assumption { padding: 14px 0; border-block: 1px solid var(--line); font-size: 14px; }
+.day-two-assumption strong { color: var(--brown); }
+.island-guide h3, .island-guide p + p, .island-guide ul, .hotel-options p { margin-top: 8px; }
+.reading-list { padding-left: 18px; }
+.reading-list li { margin-block: 8px; }
+.island-options dl > div, .hotel-options > div { padding-block: 13px; border-bottom: 1px solid var(--line); }
+.island-options dt, .hotel-options strong { font-weight: 650; }
+.island-options dd { margin-top: 5px; }
+.timetable-wrap { margin: 20px 0; }
+.day-two-table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
+.day-two-table caption { text-align: left; margin-bottom: 7px; color: var(--muted); font-size: 13px; }
+.day-two-table th, .day-two-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.day-two-table th:first-child { width: 28%; text-align: left; }
+.day-two-table thead { background: var(--soft); color: var(--brown); }
+.day-two-table tbody tr:nth-last-child(2) { background: #faeee5; }
+.buffer-note { padding: 10px 0; color: var(--muted); }
+.buffer-note strong { color: var(--accent); font-size: 23px; }
+.day-two-rail { background: white; }
+.hotel-options a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 700px) {
-  .day-two-cover { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .day-two-cover figure { height: 200px; }
-  .day-two-cover figcaption { left: 12px; bottom: 12px; padding: 7px 10px; font-size: 10px; }
-  .day-two-cover figcaption span { font-size: 10px; }
-  .cover-note { padding: 0; }
-  .cover-note > .eyebrow, .cover-note > p:last-child { display: none; }
-  .cover-note ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 13px 0 0; }
-  .cover-note li { display: block; padding: 0; border: 0; }
-  .cover-note li span { display: block; font-size: 10px; }
-  .cover-note li strong { display: block; margin-top: 3px; font-size: 11px; line-height: 1.7; font-weight: 500; }
-  .day-two-assumption { display: block; margin-top: 18px; padding: 14px 0; }
-  .day-two-assumption strong { font-size: 12px; }
-  .day-two-assumption p { margin-top: 6px; font-size: 12px; line-height: 1.8; }
-  .section-intro { font-size: 13px; line-height: 1.85; }
-  .island-guide { padding: 18px 0; }
-  .island-guide h3 { font-size: 18px; }
-  .island-guide > p:not(.place-label), .reading-list { font-size: 14px; line-height: 1.85; letter-spacing: .005em; }
-  .reading-list { padding-left: 18px; }
-  .island-options summary { font-size: 13px; }
-  .day-two .travel-panel { margin-top: 24px; }
-  .day-two-table { font-size: 11px; }
-  .day-two-table th, .day-two-table td { padding: 10px 4px; }
-  .day-two .rail-route > span:not(.rail-line) { font-size: 15px; }
-  .day-two .train-times time { font-size: 27px; }
-  .day-two .sources a { overflow-wrap: anywhere; }
-}
-@media (max-width: 360px) {
-  .day-two-cover figure { height: 180px; }
-  .cover-note ol { gap: 8px; }
-  .cover-note li strong { font-size: 10px; }
-  .day-two-table { font-size: 10px; }
-  .day-two-table th, .day-two-table td { padding-inline: 2px; }
-}
-@media print {
-  .cover-note { display: none; }
   .day-two-cover { display: block; }
-  .day-two-cover figure { height: 240px; }
+  .day-two-cover img { height: auto; aspect-ratio: 1.8; }
+  .cover-note { margin-top: 12px; }
+  .cover-note .eyebrow, .cover-note > p:last-child { display: none; }
+  .cover-note ol { display: flex; flex-wrap: wrap; gap: 3px 12px; justify-content: center; }
+  .cover-note li { display: inline; font-size: 12px; padding: 0; border: 0; }
+  .cover-note li span { margin-right: 3px; font-size: 11px; }
+  .day-two-table { font-size: 12px; }
 }

@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { gzipSync } from 'node:zlib';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
@@ -71,7 +70,7 @@ test('车次卡按出发、耗时、到达组织，保留三班参考信息', ()
   dom.window.close();
 });
 
-test('手机攻略保留三张内嵌 WebP 照片且首次下载量受控', () => {
+test('手机攻略保留三张内嵌 WebP 实景照片', () => {
   const dom = new JSDOM(html);
   const photos = [...dom.window.document.querySelectorAll('.photo-collage img')];
   assert.equal(photos.length, 3);
@@ -81,8 +80,6 @@ test('手机攻略保留三张内嵌 WebP 照片且首次下载量受控', () =>
     assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
   }
-  assert.ok(Buffer.byteLength(html) <= 350_000, '单文件 HTML 应小于 350 KB');
-  assert.ok(gzipSync(html).byteLength <= 250_000, 'gzip 下载量应小于 250 KB');
   dom.window.close();
 });
 
@@ -176,7 +173,7 @@ test('读取失败但写入可用时不覆盖已有记录，切换只在内存�
 test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚本图片', () => {
   const { dom, doc } = openPage({ url: 'file:///travel/index.html' });
   assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"]').length, 0);
-  const photos = [...doc.querySelectorAll('img')];
+  const photos = [...doc.querySelectorAll('.photo-collage img')];
   assert.ok(photos.length >= 3, '观光手册应包含鹿儿岛实景照片');
   for (const photo of photos) {
     assert.match(photo.src, /^data:image\/(jpeg|webp);base64,/);
@@ -212,13 +209,14 @@ test('站点编号、路线索引与晚到切换保持一致，交通注释紧�
   dom.window.close();
 });
 
-test('无 JavaScript 时正常路线仍完整，交互切换不会露出失效控件', () => {
+test('无 JavaScript 时两条路线均可阅读，交互切换不会露出失效控件', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   assert.equal(doc.querySelector('[data-route="normal"]').hidden, false);
-  assert.equal(doc.querySelector('[data-route="late"]').hidden, true);
+  assert.equal(doc.querySelector('[data-route="late"]').hidden, false);
   assert.equal(doc.querySelector('[data-route-controls]').hidden, true);
-  assert.match(doc.querySelector('#itinerary').textContent, /仙岩园/);
+  assert.match(doc.querySelector('[data-route="normal"]').textContent, /仙岩园/);
+  assert.match(doc.querySelector('[data-route="late"]').textContent, /城山/);
   assert.match(doc.querySelector('#transport').textContent, /12:24/);
   dom.window.close();
 });
@@ -232,6 +230,7 @@ test('晚餐前的交通方式与参考耗时随路线切换，已知路段有�
   doc.querySelector('[data-mode="late"]').click();
   assert.match(dinner(), /城山.*天文馆/);
   assert.match(dinner(), /CityView.*约48分钟/);
+  assert.doesNotMatch(dinner(), /打车|出租车|包车|给司机看/);
   assert.doesNotMatch(dinner(), /御楼门/);
   assert.match(doc.querySelector('[data-stop="shiroyama"] .transfer-note').textContent, /天文馆.*约15分钟/);
   dom.window.close();

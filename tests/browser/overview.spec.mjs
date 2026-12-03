@@ -51,7 +51,7 @@ for (const width of [320, 390, 1280]) {
       await expect(page).toHaveURL(/overview\.html$/);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    expect(await page.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    expect(await page.locator('.overview-photo img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
   });
 }
 
@@ -68,12 +68,15 @@ test('总览及两天按实际文件名下载后，断网可往返且保留每�
   await page.context().setOffline(true);
   await page.goto(pathToFileURL(join(folder, 'overview.html')).href);
   await page.locator('.guide-card[href="./day-two.html"]').click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="towel"]').check();
   await page.locator('.site-header a[href="./overview.html"]').click();
   await page.locator('.guide-card[href="./index.html"]').click();
-  await expect(page.locator('#hero-title')).toContainText('福冈');
+  await expect(page.locator('#itinerary')).toContainText('福冈');
+  await expect(page.locator('#itinerary')).toContainText('鹿儿岛');
   await page.locator('.site-header a[href="./overview.html"]').click();
   await page.locator('.guide-card[href="./day-two.html"]').click();
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
   await expect(page.locator('[data-check="towel"]')).toBeChecked();
 });
 
@@ -82,6 +85,6 @@ test('关闭JS时总览仍可进入每日攻略', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4173/overview.html');
   await page.locator('.guide-card[href="./day-two.html"]').click();
-  await expect(page.locator('#hero-title')).toContainText('丸尾');
+  await expect(page.locator('#itinerary')).toContainText('丸尾');
   await context.close();
 });
