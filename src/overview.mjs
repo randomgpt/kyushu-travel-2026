@@ -1,8 +1,9 @@
 export const TRIP_DAYS = [
   { day: 1, date: '2026-12-06', weekday: '日', status: 'ready', href: './index.html', title: '福冈 → 鹿儿岛', summary: '上午抵达福冈，搭新干线南下。下午仙岩园，晚上天文馆。', tags: '机场换乘 · 新干线 · 庭园' },
   { day: 2, date: '2026-12-07', weekday: '一', status: 'ready', href: './day-two.html', title: '樱岛 → 丸尾温泉', summary: '坐船看火山、走海岸。下午搭JR和巴士，晚上泡温泉。', tags: '岛上周游 · 公共交通 · 温泉' },
-  ...['二', '三', '四', '五', '六'].map((weekday, index) => ({
-    day: index + 3, date: `2026-12-${String(index + 8).padStart(2, '0')}`, weekday, status: 'planned'
+  { day: 3, date: '2026-12-08', weekday: '二', status: 'ready', href: './day-three.html', title: '雾岛神宫 → 宫崎', summary: '存好箱子参拜神宫，步行去高千穗牧场。取回行李，经都城搭JR去宫崎。', tags: '神宫参拜 · 牧场散步 · JR换乘' },
+  ...['三', '四', '五', '六'].map((weekday, index) => ({
+    day: index + 4, date: `2026-12-${String(index + 9).padStart(2, '0')}`, weekday, status: 'planned'
   })),
   { day: 8, date: '2026-12-13', weekday: '日', status: 'planned', title: '到福冈看球' },
   { day: 9, date: '2026-12-14', weekday: '一', status: 'planned', title: '18:15 返程' }

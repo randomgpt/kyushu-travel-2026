@@ -5,22 +5,22 @@ import { JSDOM } from 'jsdom';
 
 const html = await readFile(new URL('../dist/overview.html', import.meta.url), 'utf8').catch(() => '');
 
-test('实际总览列出九天，仅已完成的两天可打开，保留原首页', async () => {
+test('实际总览列出九天，已完成的三天可打开，保留原首页', async () => {
   assert.ok(html.length, '应生成overview.html');
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   assert.equal(doc.querySelectorAll('[data-day]').length, 9);
   assert.equal(doc.querySelectorAll('[data-status="planned"] a').length, 0);
   const links = [...doc.querySelectorAll('.guide-card')];
-  assert.deepEqual(links.map(a => a.getAttribute('href')), ['./index.html', './day-two.html']);
-  assert.equal(doc.querySelector('[data-ready-count]').textContent, '2');
+  assert.deepEqual(links.map(a => a.getAttribute('href')), ['./index.html', './day-two.html', './day-three.html']);
+  assert.equal(doc.querySelector('[data-ready-count]').textContent, '3');
   assert.equal(doc.querySelector('script[src],link[rel="stylesheet"],iframe'), null);
   assert.match(doc.querySelector('.overview-photo img').src, /^data:image\/webp;base64,/);
   assert.equal(doc.querySelector('.overview-photo figcaption'), null, '封面下方不再显示图注');
   assert.equal(doc.querySelector('.overview-credits'), null, '移除插画与使用说明区');
   assert.equal(doc.querySelector('.overview-save'), null, '移除收藏与离线使用提示块');
   for (const a of doc.querySelectorAll('a[href^="./"]')) await access(new URL('../dist/' + a.getAttribute('href').slice(2), import.meta.url));
-  for (const file of ['index', 'day-two']) {
+  for (const file of ['index', 'day-two', 'day-three']) {
     const daily = new JSDOM(await readFile(new URL(`../dist/${file}.html`, import.meta.url), 'utf8'));
     const back = daily.window.document.querySelectorAll('a[href="./overview.html"]');
     assert.ok(back.length >= 2, `${file}页头页尾均应有总览入口`);
