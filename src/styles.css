@@ -52,11 +52,10 @@ img { display: block; max-width: 100%; }
 .section-heading h2, #places-title { margin-top: 10px; }
 .eyebrow, .place-label, .travel-heading > p { color: var(--brown); font-size: 12px; font-weight: 650; letter-spacing: .07em; }
 .eyebrow::before { content: ""; display: inline-block; width: 19px; height: 1px; margin: 0 8px 4px 0; background: #bf7354; }
-.hero .day-label { margin-bottom: 18px; line-height: 1.6; }
 .section-intro, .transport-intro, .check-intro { color: var(--muted); }
 .timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
 .travel-note { position: relative; overflow: hidden; padding: 22px clamp(16px,4vw,36px); border: 1px solid #d8d1be; border-radius: 14px; background: linear-gradient(120deg,#f3eee2,#eef0e5); }
-.travel-note > .eyebrow { margin-bottom: 18px; }
+.travel-note > .eyebrow { margin-bottom: 18px; line-height: 1.85; }
 .travel-note .cover-stamp { position: absolute; right: 15px; top: 12px; color: #9a503c; border: 1px solid #c19883; border-radius: 50%; padding: 7px 10px; font-size: 11px; transform: rotate(9deg); line-height: 1.5; text-align: center; }
 .travel-note-route { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; position: relative; }
 .travel-note-route::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-bottom: 1px dashed #ad9276; }

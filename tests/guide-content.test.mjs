@@ -45,15 +45,17 @@ for (const [filename, day, date, stops] of [
   ['day-two.html', '02', '12月7日', ['樱岛', '国分', '丸尾温泉']],
   ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']]
 ]) {
-  test(`${filename} 首屏以DAY编号与月日引出旅行笺，三个节点和离线图标完整`, async t => {
+  test(`${filename} DAY编号与月日作为旅行笺内唯一主标题，路线及离线图标完整`, async t => {
     const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
     const doc = openPage(t, html, filename);
     const hero = doc.querySelector('.hero');
     assert.equal(hero.querySelector('h1')?.textContent.trim(), `DAY ${day} · ${date}`);
     const card = hero.querySelector('.travel-note');
     assert.ok(card, '每天都应有旅行笺');
-    assert.equal(hero.children.length, 2, '页头只保留DAY标题和旅行笺');
-    assert.equal(hero.lastElementChild, card);
+    assert.equal(hero.children.length, 1, '卡片上方不再有独立DAY标题');
+    assert.equal(hero.firstElementChild, card);
+    assert.equal(card.firstElementChild, hero.querySelector('h1'), '主标题直接替换原旅行笺标题');
+    assert.equal(hero.querySelectorAll('h1').length, 1);
     assert.deepEqual([...card.querySelectorAll('.travel-note-route strong')].map(node => node.textContent), stops);
     assert.ok(card.querySelector('.cover-signoff [data-guide-mascot]'));
     for (const use of card.querySelectorAll('use')) {

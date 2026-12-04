@@ -60,11 +60,10 @@ img { display: block; max-width: 100%; }
 .section-heading h2, #places-title { margin-top: 10px; }
 .eyebrow, .place-label, .travel-heading > p { color: var(--brown); font-size: 12px; font-weight: 650; letter-spacing: .07em; }
 .eyebrow::before { content: ""; display: inline-block; width: 19px; height: 1px; margin: 0 8px 4px 0; background: #bf7354; }
-.hero .day-label { margin-bottom: 18px; line-height: 1.6; }
 .section-intro, .transport-intro, .check-intro { color: var(--muted); }
 .timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
 .travel-note { position: relative; overflow: hidden; padding: 22px clamp(16px,4vw,36px); border: 1px solid #d8d1be; border-radius: 14px; background: linear-gradient(120deg,#f3eee2,#eef0e5); }
-.travel-note > .eyebrow { margin-bottom: 18px; }
+.travel-note > .eyebrow { margin-bottom: 18px; line-height: 1.85; }
 .travel-note .cover-stamp { position: absolute; right: 15px; top: 12px; color: #9a503c; border: 1px solid #c19883; border-radius: 50%; padding: 7px 10px; font-size: 11px; transform: rotate(9deg); line-height: 1.5; text-align: center; }
 .travel-note-route { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; position: relative; }
 .travel-note-route::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-bottom: 1px dashed #ad9276; }
@@ -307,9 +306,8 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
   <main id="top" class="page-content">
     <div data-guide-panel="itinerary">
       <section class="hero" aria-labelledby="hero-title">
-        <h1 id="hero-title" class="eyebrow day-label">DAY 03 · 12月8日</h1>
         <div class="travel-note" aria-label="今天的路线：雾岛神宫、高千穗牧场、宫崎">
-          <p class="eyebrow">本熊的第三张旅行笺</p><span class="cover-stamp" aria-hidden="true">九州<br>山间散步</span>
+          <h1 id="hero-title" class="eyebrow">DAY 03 · 12月8日</h1><span class="cover-stamp" aria-hidden="true">九州<br>山间散步</span>
           <div class="travel-note-route">
             <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 13q25 6 50 0M10 18h44M13 28h38M21 18v37m22-37v37M17 55h9m12 0h9M29 20v7m6-7v7" stroke="#ac4b37" stroke-linecap="round"/><path d="M8 59h48M25 45h14v14M20 43l12-8 12 8" stroke-linejoin="round"/></svg><strong>雾岛神宫</strong><small>上午寄存 · 午后参拜</small></div>
             <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 33 16-20 11 12 9-17 18 25M3 46q14-17 29-1t29-3M4 56q21-12 56-1" stroke="#758568" stroke-linecap="round"/><path d="M35 39v13m12-12v12M30 42h23m-24 7h25" stroke="#9e7752"/><circle cx="13" cy="13" r="4" stroke="#bb9159"/></svg><strong>高千穗牧场</strong><small>步行 · 午餐与山景</small></div>

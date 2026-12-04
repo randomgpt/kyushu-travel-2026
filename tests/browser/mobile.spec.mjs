@@ -143,7 +143,8 @@ for (const [url, day, date] of [['/', '01', '12月6日'], ['/day-two.html', '02'
           fontSize: parseFloat(getComputedStyle(title).fontSize),
           titleHeight: title.getBoundingClientRect().height,
           titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
-          gap: card.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+          titleTopInset: title.getBoundingClientRect().top - card.getBoundingClientRect().top,
+          routeGap: card.querySelector('.travel-note-route').getBoundingClientRect().top - title.getBoundingClientRect().bottom,
           overflow: document.documentElement.scrollWidth > innerWidth,
           clipped: [...card.querySelectorAll('strong, small, .cover-signoff')]
             .some(node => node.scrollWidth > node.clientWidth + 1),
@@ -153,8 +154,10 @@ for (const [url, day, date] of [['/', '01', '12月6日'], ['/day-two.html', '02'
       });
       expect(layout.fontSize).toBeLessThanOrEqual(16);
       expect(layout.titleHeight).toBeLessThanOrEqual(layout.titleLineHeight + 1);
-      expect(layout.gap).toBeGreaterThanOrEqual(12);
-      expect(layout.gap).toBeLessThanOrEqual(28);
+      expect(layout.titleTopInset).toBeGreaterThanOrEqual(12);
+      expect(layout.titleTopInset).toBeLessThanOrEqual(32);
+      expect(layout.routeGap).toBeGreaterThanOrEqual(12);
+      expect(layout.routeGap).toBeLessThanOrEqual(28);
       expect(layout.overflow).toBe(false);
       expect(layout.clipped).toBe(false);
       expect(layout.captionOverlap).toBe(false);
