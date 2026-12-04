@@ -8,6 +8,22 @@ const key = 'kyushu-2026-12-07:v1';
 const dayOneKey = 'kyushu-2026-12-06:v1';
 const dayOneRecord = '{"version":1,"mode":"late","checked":["maps"]}';
 
+test('天文馆住宿出发先往中央站寄存，再反方向去码头，晚船有港口上车后备', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  assert.match(doc.querySelector('.day-two-assumption').textContent, /天文馆附近/);
+  assert.doesNotMatch(doc.querySelector('.day-two-assumption').textContent, /第一晚酒店还未定|中央站附近住宿/);
+  const route = doc.querySelector('#ferry-guide').textContent;
+  assert.match(route, /天文館通.*郡元.*鹿児島中央駅前/s);
+  assert.match(route, /鹿児島駅前.*水族館口/s);
+  assert.match(route, /08:20/);
+  const backup = doc.getElementById('morning-ferry-backup');
+  assert.ok(backup);
+  assert.match(backup.textContent, /08:40.*取消.*游客中心.*09:30.*B线/s);
+  assert.match(doc.querySelector('#stop-jr').textContent, /13:57/);
+  dom.window.close();
+});
+
 function openPage({ saved, blocked = false, readBlocked = false, legacyObject = false, url = 'https://randomgpt.github.io/kyushu-travel-2026/day-two.html' } = {}) {
   assert.ok(html.length, '构建器应生成第二天HTML');
   const errors = [];

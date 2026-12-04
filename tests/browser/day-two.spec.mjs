@@ -3,6 +3,27 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+for (const width of [320, 390]) {
+  test(`${width}px 天文馆出发的寄存地点与晚船后备可在页面内往返`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/day-two.html');
+    await page.locator('#stop-baggage a[href="#morning-ferry-backup"]').click();
+    await expect(page.locator('#morning-ferry-backup')).toBeVisible();
+    await expect(page.locator('#morning-ferry-backup')).toContainText('09:30 B线');
+    await page.locator('#ferry-guide a[href="#place-tenmonkan"]').click();
+    await expect(page.locator('#place-tenmonkan')).toBeVisible();
+    await page.locator('#place-tenmonkan a[href="#ferry-guide"]').click();
+    await page.locator('#ferry-guide a[href="#place-chuo-storage"]').click();
+    await expect(page.locator('#place-chuo-storage')).toBeVisible();
+    await page.locator('#place-chuo-storage a[href="#baggage-fallback"]').click();
+    await expect(page.locator('#baggage-fallback')).toBeVisible();
+    await page.locator('[data-train-option="backup"]').click();
+    await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
+
 test('桌面点击交通后，当前导航保持在交通栏目', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

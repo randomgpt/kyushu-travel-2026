@@ -145,7 +145,7 @@
       ]
     },
     "travelSteps": {
-      "ferry-guide": 5,
+      "ferry-guide": 6,
       "island-bus": 5,
       "jr-guide": 4,
       "maruo-bus": 4,
@@ -229,7 +229,9 @@
       "湯之平展望所": "https://www.google.com/maps/search/?api=1&query=湯之平展望所+桜島",
       "桜島溶岩なぎさ公園足湯": "https://www.google.com/maps/search/?api=1&query=桜島溶岩なぎさ公園足湯",
       "国分駅（鹿児島県）": "https://www.google.com/maps/search/?api=1&query=国分駅+鹿児島県",
-      "丸尾 バス停（霧島市）": "https://www.google.com/maps/search/?api=1&query=丸尾+バス停+霧島市"
+      "丸尾 バス停（霧島市）": "https://www.google.com/maps/search/?api=1&query=丸尾+バス停+霧島市",
+      "天文館通 鹿児島": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E6%96%87%E9%A4%A8%E9%80%9A%20%E9%B9%BF%E5%85%90%E5%B3%B6",
+      "鹿児島中央駅 コインロッカー": "https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2023/03/14/kagoshimacyuuoueki_kounaizu.pdf"
     }
   },
   "overview.html": {
