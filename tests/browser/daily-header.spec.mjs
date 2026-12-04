@@ -15,6 +15,27 @@ async function expectHeaderGroupRightAligned(page) {
 }
 
 for (const width of [320, 390, 1280]) {
+  test(`${width}px 日期沿前后日文字对齐，箭头位于文字外侧`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const filename of ['index.html', 'day-two.html', 'day-three.html']) {
+      await page.goto(`/${filename}`);
+      const offsets = await page.locator('.day-navigation a').evaluateAll(links => links.map(link => {
+        const label = link.textContent.match(/第[一二三]天/)[0];
+        const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode()) && !node.textContent.includes(label)) {}
+        const start = node.textContent.indexOf(label);
+        const range = document.createRange();
+        range.setStart(node, start);
+        range.setEnd(node, start + label.length);
+        const text = range.getBoundingClientRect();
+        const date = link.querySelector('small').getBoundingClientRect();
+        return link.rel === 'prev' ? date.left - text.left : date.right - text.right;
+      }));
+      for (const offset of offsets) expect(Math.abs(offset), filename).toBeLessThanOrEqual(1);
+    }
+  });
+
   test(`${width}px 顶部按前后顺序跳转，上一天在左、下一天在右`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/index.html');
@@ -32,7 +53,7 @@ for (const width of [320, 390, 1280]) {
     expect(gap).toBeLessThanOrEqual(24);
     const emptyWidths = await page.locator('.day-navigation a').evaluateAll(links => links.map(link => {
       const range = document.createRange();
-      range.selectNode(link.firstChild);
+      range.selectNodeContents(link);
       return link.getBoundingClientRect().width - range.getBoundingClientRect().width;
     }));
     for (const emptyWidth of emptyWidths) expect(emptyWidth).toBeLessThanOrEqual(8);
