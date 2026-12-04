@@ -141,6 +141,7 @@ for (const [url, day, date] of [['/', '01', '12月6日'], ['/day-two.html', '02'
         const stamp = card.querySelector('.cover-stamp').getBoundingClientRect();
         return {
           fontSize: parseFloat(getComputedStyle(title).fontSize),
+          placeFontSize: parseFloat(getComputedStyle(card.querySelector('.travel-note-route strong')).fontSize),
           titleHeight: title.getBoundingClientRect().height,
           titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
           titleTopInset: title.getBoundingClientRect().top - card.getBoundingClientRect().top,
@@ -152,7 +153,7 @@ for (const [url, day, date] of [['/', '01', '12月6日'], ['/day-two.html', '02'
             caption.top < stamp.bottom && caption.bottom > stamp.top
         };
       });
-      expect(layout.fontSize).toBeLessThanOrEqual(16);
+      expect(layout.fontSize).toBeGreaterThanOrEqual(layout.placeFontSize);
       expect(layout.titleHeight).toBeLessThanOrEqual(layout.titleLineHeight + 1);
       expect(layout.titleTopInset).toBeGreaterThanOrEqual(12);
       expect(layout.titleTopInset).toBeLessThanOrEqual(32);

@@ -55,7 +55,7 @@ img { display: block; max-width: 100%; }
 .section-intro, .transport-intro, .check-intro { color: var(--muted); }
 .timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
 .travel-note { position: relative; overflow: hidden; padding: 22px clamp(16px,4vw,36px); border: 1px solid #d8d1be; border-radius: 14px; background: linear-gradient(120deg,#f3eee2,#eef0e5); }
-.travel-note > .eyebrow { margin-bottom: 18px; line-height: 1.85; }
+.travel-note > .eyebrow { margin-bottom: 18px; line-height: 1.85; font-size: 15px; }
 .travel-note .cover-stamp { position: absolute; right: 15px; top: 12px; color: #9a503c; border: 1px solid #c19883; border-radius: 50%; padding: 7px 10px; font-size: 11px; transform: rotate(9deg); line-height: 1.5; text-align: center; }
 .travel-note-route { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; position: relative; }
 .travel-note-route::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-bottom: 1px dashed #ad9276; }
@@ -227,7 +227,7 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
   .day-link { font-size: 12px; }
   .day-link small { font-size: 10px; }
   .travel-note { padding: 18px 13px 14px; }
-  .travel-note > .eyebrow { font-size: 10px; margin-bottom: 19px; }
+  .travel-note > .eyebrow { font-size: 13px; margin-bottom: 19px; }
   .travel-note .cover-stamp { top: 9px; right: 10px; font-size: 9px; padding: 5px 8px; }
   .travel-note-route { gap: 6px; }
   .travel-note-route svg { width: 61px; height: 61px; padding: 9px; margin-bottom: 10px; }
