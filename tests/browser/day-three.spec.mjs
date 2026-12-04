@@ -71,7 +71,7 @@ test('第三天可从总览与第二天进入，返回后保留第二天车次�
   await page.locator('[data-train-option="backup"]').click();
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="towel"]').check();
-  await page.getByRole('link', { name: '打开第三天攻略：雾岛至宫崎' }).click();
+  await page.locator('.site-header').getByRole('link', { name: '打开第三天攻略：雾岛至宫崎' }).click();
   await expect(page).toHaveURL(/day-three.html$/);
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="pass"]').check();

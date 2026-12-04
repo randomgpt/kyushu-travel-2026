@@ -14,6 +14,29 @@ const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.ht
 const scenes = ['welcome', 'direction', 'warning', 'complete'];
 const mapPrefix = 'https://www.google.com/maps/';
 
+for (const [filename, previous, next] of [
+  ['index.html', null, './day-two.html'],
+  ['day-two.html', './index.html', './day-three.html'],
+  ['day-three.html', './day-two.html', null]
+]) {
+  test(`${filename} 页头品牌整体返回总览，前后日入口只指向已完成攻略`, async t => {
+    const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
+    const doc = openPage(t, html, filename);
+    const header = doc.querySelector('.site-header');
+    const brand = header.querySelector('.brand');
+    assert.equal(brand.getAttribute('href'), './overview.html');
+    assert.ok(brand.querySelector('.brand-mark svg'));
+    assert.match(brand.textContent, /熊本熊带你游九州/);
+    assert.ok(brand.querySelector('small'));
+    assert.equal(header.querySelectorAll('a[href="./overview.html"]').length, 1);
+    const navigation = header.querySelector('nav');
+    assert.ok(navigation, '前后日导航应有独立区域');
+    assert.equal(navigation.querySelector('[rel="prev"]')?.getAttribute('href') ?? null, previous);
+    assert.equal(navigation.querySelector('[rel="next"]')?.getAttribute('href') ?? null, next);
+    assert.equal(navigation.querySelectorAll('a').length, Number(Boolean(previous)) + Number(Boolean(next)));
+  });
+}
+
 for (const [filename, day, stops] of [
   ['index.html', '01', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
   ['day-two.html', '02', ['樱岛', '国分', '丸尾温泉']],
