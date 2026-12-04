@@ -173,13 +173,13 @@ test.describe('禁用 JavaScript', () => {
     });
   }
 
-  test('第一天无JS时正常下午与晚到备选同时可见且各有标题', async ({ page }) => {
+  test('第一天无JS时较早抵达与晚到备选同时可见且各有标题', async ({ page }) => {
     await page.goto('/index.html');
     const normal = page.locator('[data-route="normal"]');
     const late = page.locator('[data-route="late"]');
     await expect(normal.locator('#stop-senganen').getByRole('heading', { name: '仙岩园' })).toBeVisible();
     await expect(late.locator('#stop-shiroyama').getByRole('heading', { name: '城山展望台' })).toBeVisible();
-    await expect(normal.getByRole('heading', { name: /正常/ })).toBeVisible();
+    await expect(normal.getByRole('heading', { name: /较早抵达.*仙岩园/ })).toBeVisible();
     await expect(late.getByRole('heading', { name: /晚到.*(?:备选|替代)/ })).toBeVisible();
   });
 });

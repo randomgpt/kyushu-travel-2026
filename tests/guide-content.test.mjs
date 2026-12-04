@@ -233,14 +233,14 @@ for (const [filename, expected] of Object.entries(baseline)) {
   });
 }
 
-test('第一天无JS仍可读正常下午和晚到备选，标题说明两者关系', async t => {
+test('第一天无JS仍可读较早抵达和晚到备选，标题说明两者关系', async t => {
   const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
   const doc = openPage(t, html, 'index.html');
   const normal = doc.querySelector('[data-route="normal"]');
   const late = doc.querySelector('[data-route="late"]');
   assert.equal(normal.closest('[hidden], details:not([open])'), null);
   assert.equal(late.closest('[hidden], details:not([open])'), null);
-  assert.ok(routeHasHeading(normal, /正常/), '正常路线缺少对应标题');
+  assert.ok(routeHasHeading(normal, /较早抵达.*仙岩园/), '庭园路线标题应说明较早抵达的前提');
   assert.ok(routeHasHeading(late, /晚到.*(?:备选|替代)/), '晚到路线标题应明确标记备选关系');
 });
 

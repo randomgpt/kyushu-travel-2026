@@ -6,6 +6,39 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
 
+test('鹿儿岛市内两段交通无需JS即可阅读，并能从行程直达中文指南', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  for (const [id, stop, words] of [
+    ['chuo-to-tenmonkan', 'hotel', ['东口', '鹿児島中央駅前', '2系統', '鹿児島駅前', '天文館通', '30—45分钟']],
+    ['tenmonkan-to-senganen', 'senganen', ['天文館通', '鹿児島駅前', 'JR鹿児島駅', '仙巌園駅', '15—20分钟', '1—2班', '15:30']]
+  ]) {
+    const guide = doc.getElementById(id);
+    assert.ok(guide, id);
+    assert.equal(guide.closest('[hidden], details:not([open])'), null);
+    assert.ok(guide.querySelectorAll('.travel-steps > li').length >= 4);
+    for (const word of words) assert.ok(guide.textContent.includes(word), word);
+    assert.ok(doc.querySelector(`[data-stop="${stop}"] a[href="#${id}"]`));
+    assert.ok(doc.querySelector(`.transport-jumps a[href="#${id}"]`));
+  }
+  dom.window.close();
+});
+
+test('住宿相关导航止于公共站点，地图不增加私人住宿目的地', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const guide = doc.querySelector('#chuo-to-tenmonkan');
+  assert.ok(guide);
+  assert.match(guide.textContent, /自己的订单/);
+  const publicDestinations = new Set(['仙巌園 鹿児島', '鶴丸城 御楼門', '城山展望台 鹿児島', '天文館通 鹿児島']);
+  for (const link of doc.querySelectorAll('a[href*="google.com/maps"]')) {
+    const url = new URL(link.href);
+    assert.ok(publicDestinations.has(url.searchParams.get('query')), '地图仅使用已审查的公共地点');
+  }
+  assert.equal(doc.querySelectorAll('#stop-hotel a[href^="http"], #chuo-to-tenmonkan a[href^="http"]').length, 0);
+  dom.window.close();
+});
+
 test('12:00到博多仍需取票时明确改看后续车，站内准备时间前后一致', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;

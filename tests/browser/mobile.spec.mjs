@@ -1,6 +1,29 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [320, 390]) {
+  test(`${width}px 市内交通可从行程跳转并保留晚到选择`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('.bottom-nav a[href="#checklist"]').click();
+    await page.locator('[data-check="baggage"]').check();
+    await page.locator('.bottom-nav a[href="#itinerary"]').click();
+    await page.locator('[data-mode="late"]').click();
+    await page.locator('#stop-hotel summary').click();
+    await page.locator('#stop-hotel a[href="#chuo-to-tenmonkan"]').click();
+    await expect(page.locator('#chuo-to-tenmonkan')).toBeVisible();
+    await page.locator('.transport-jumps a[href="#tenmonkan-to-senganen"]').click();
+    await expect(page.locator('#tenmonkan-to-senganen .travel-steps')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.reload();
+    await page.locator('.bottom-nav a[href="#itinerary"]').click();
+    await expect(page.locator('[data-mode="late"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-check="baggage"]')).toBeChecked();
+    await expect(page.locator('[data-mode-note]')).toContainText('14:30');
+  });
+}
+
+for (const width of [320, 390]) {
   test(`${width}px 交通导航可在页面内读完两段中文操作并展开巴士备选`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
