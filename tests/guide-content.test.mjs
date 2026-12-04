@@ -12,7 +12,6 @@ const checkIds = {
 };
 const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.html': 306697 };
 const scenes = ['welcome', 'direction', 'warning', 'complete'];
-const mapPrefix = 'https://www.google.com/maps/';
 
 for (const [filename, previous, next] of [
   ['index.html', null, './day-two.html'],
@@ -172,7 +171,7 @@ for (const [filename, expected] of Object.entries(baseline)) {
     for (const [name, url] of Object.entries(expected.mapUrls)) {
       const place = places.find(card => card.querySelector('[data-copy]')?.dataset.copy === name);
       assert.ok(place?.textContent.includes(name), `缺失可手动复制的地点 ${name}`);
-      const map = place.querySelector(`a[href^="${mapPrefix}"]`);
+      const map = [...place.querySelectorAll('a[href]')].find(link => link.href === new URL(url).href);
       assert.equal(map?.href, new URL(url).href, name);
       assert.equal(map.target, '_blank');
       assert.ok(map.relList.contains('noopener'), name);

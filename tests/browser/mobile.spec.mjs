@@ -9,8 +9,14 @@ test('机场行程可跳到Pass兑换，返回后指定席步骤和新版清单�
   await page.locator('#stop-airport a[href="#railpass-exchange"]').click();
   await expect(page.locator('#railpass-exchange')).toBeVisible();
   await expect(page.locator('#railpass-exchange')).toContainText('Access Hall');
+  await page.locator('#railpass-exchange a[href="#place-pass-airport"]').click();
+  await expect(page.locator('#place-pass-airport')).toBeVisible();
+  await expect(page.locator('#place-pass-airport .button-link')).toHaveAttribute('href', 'https://www.fukuoka-airport.jp/map/index.html?floor_id=int_1f&location_id=jr_intl');
+  await page.locator('#place-pass-airport a[href="#railpass-exchange"]').click();
   await expect(page.locator('#hakata-pass-counter')).toContainText('中央改札口');
-  await page.locator('.transport-jumps a[href="#hakata-to-kagoshima"]').click();
+  await page.locator('#hakata-pass-counter a[href="#place-pass-hakata"]').click();
+  await expect(page.locator('#place-pass-hakata')).toBeVisible();
+  await page.locator('#place-pass-hakata a[href="#hakata-to-kagoshima"]').click();
   await expect(page.locator('#hakata-to-kagoshima')).toContainText('实体Pass');
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="railpass"]').check();

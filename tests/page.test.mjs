@@ -6,6 +6,26 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
 
+test('两处Pass柜台在地点栏独立展示，并提供室内定位及兑换步骤往返入口', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  for (const [id, guideId, location, map] of [
+    ['place-pass-airport', 'railpass-exchange', 'Access Hall', 'https://www.fukuoka-airport.jp/map/index.html?floor_id=int_1f&location_id=jr_intl'],
+    ['place-pass-hakata', 'hakata-pass-counter', '中央改札口', 'https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2024/09/30/hakataeki_kounaizu20241001.pdf']
+  ]) {
+    const card = doc.getElementById(id);
+    assert.ok(card, id);
+    assert.equal(card.closest('[data-guide-panel]').dataset.guidePanel, 'places');
+    assert.equal(card.closest('[hidden], details:not([open])'), null);
+    assert.ok(card.textContent.includes(location));
+    assert.equal(card.querySelector('a[target="_blank"]').href, map);
+    assert.ok(card.querySelector(`a[href="#${guideId}"]`));
+    assert.ok(doc.getElementById(guideId).querySelector(`a[href="#${id}"]`));
+    assert.ok(doc.querySelector(`.map-index a[href="#${id}"]`));
+  }
+  dom.window.close();
+});
+
 test('机场兑换Pass可从行程和交通目录直达，无JS也能阅读博多后备与有效期', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
@@ -190,7 +210,7 @@ test('存储损坏会恢复，存储受限仍能切换勾选并如实提示', ()
 
 test('复制失败提供可手动复制的日文名称，成功给出反馈', async () => {
   const { dom, doc, window } = openPage();
-  const button = doc.querySelector('[data-copy]');
+  const button = doc.querySelector('#place-garden [data-copy]');
   button.click();
   await new Promise(resolve => setTimeout(resolve, 0));
   const card = button.closest('[data-place]');
