@@ -124,12 +124,12 @@ for (const width of [320, 390]) {
   });
 }
 
-for (const [url, day] of [['/', '01'], ['/day-two.html', '02'], ['/day-three.html', '03']]) {
+for (const [url, day, date] of [['/', '01', '12月6日'], ['/day-two.html', '02', '12月7日'], ['/day-three.html', '03', '12月8日']]) {
   for (const width of [320, 390, 430, 1280]) {
     test(`${width}px DAY ${day} 精简标题与旅行笺完整显示、不重叠`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       await page.goto(url);
-      await expect(page.locator('#hero-title')).toHaveText(`DAY ${day}`);
+      await expect(page.locator('#hero-title')).toHaveText(`DAY ${day} · ${date}`);
       await expect(page.locator('.travel-note')).toBeInViewport();
       await expect(page.locator('.travel-note-route svg')).toHaveCount(3);
       const layout = await page.evaluate(() => {
@@ -141,6 +141,8 @@ for (const [url, day] of [['/', '01'], ['/day-two.html', '02'], ['/day-three.htm
         const stamp = card.querySelector('.cover-stamp').getBoundingClientRect();
         return {
           fontSize: parseFloat(getComputedStyle(title).fontSize),
+          titleHeight: title.getBoundingClientRect().height,
+          titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
           gap: card.getBoundingClientRect().top - title.getBoundingClientRect().bottom,
           overflow: document.documentElement.scrollWidth > innerWidth,
           clipped: [...card.querySelectorAll('strong, small, .cover-signoff')]
@@ -150,6 +152,7 @@ for (const [url, day] of [['/', '01'], ['/day-two.html', '02'], ['/day-three.htm
         };
       });
       expect(layout.fontSize).toBeLessThanOrEqual(16);
+      expect(layout.titleHeight).toBeLessThanOrEqual(layout.titleLineHeight + 1);
       expect(layout.gap).toBeGreaterThanOrEqual(12);
       expect(layout.gap).toBeLessThanOrEqual(28);
       expect(layout.overflow).toBe(false);

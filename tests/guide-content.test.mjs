@@ -34,19 +34,22 @@ for (const [filename, previous, next] of [
     assert.equal(navigation.querySelector('[rel="prev"]')?.getAttribute('href') ?? null, previous);
     assert.equal(navigation.querySelector('[rel="next"]')?.getAttribute('href') ?? null, next);
     assert.equal(navigation.querySelectorAll('a').length, Number(Boolean(previous)) + Number(Boolean(next)));
+    for (const date of navigation.querySelectorAll('.day-link small')) {
+      assert.match(date.textContent, /^12月[678]日$/, '链接下方仅显示月日');
+    }
   });
 }
 
-for (const [filename, day, stops] of [
-  ['index.html', '01', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
-  ['day-two.html', '02', ['樱岛', '国分', '丸尾温泉']],
-  ['day-three.html', '03', ['雾岛神宫', '高千穗牧场', '宫崎']]
+for (const [filename, day, date, stops] of [
+  ['index.html', '01', '12月6日', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
+  ['day-two.html', '02', '12月7日', ['樱岛', '国分', '丸尾温泉']],
+  ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']]
 ]) {
-  test(`${filename} 首屏仅以DAY编号引出旅行笺，三个节点和离线图标完整`, async t => {
+  test(`${filename} 首屏以DAY编号与月日引出旅行笺，三个节点和离线图标完整`, async t => {
     const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
     const doc = openPage(t, html, filename);
     const hero = doc.querySelector('.hero');
-    assert.equal(hero.querySelector('h1')?.textContent.trim(), `DAY ${day}`);
+    assert.equal(hero.querySelector('h1')?.textContent.trim(), `DAY ${day} · ${date}`);
     const card = hero.querySelector('.travel-note');
     assert.ok(card, '每天都应有旅行笺');
     assert.equal(hero.children.length, 2, '页头只保留DAY标题和旅行笺');
