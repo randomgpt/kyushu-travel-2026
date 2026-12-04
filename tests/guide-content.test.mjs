@@ -14,6 +14,56 @@ const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.ht
 const scenes = ['welcome', 'direction', 'warning', 'complete'];
 const mapPrefix = 'https://www.google.com/maps/';
 
+for (const [filename, previous, next] of [
+  ['index.html', null, './day-two.html'],
+  ['day-two.html', './index.html', './day-three.html'],
+  ['day-three.html', './day-two.html', null]
+]) {
+  test(`${filename} 页头品牌整体返回总览，前后日入口只指向已完成攻略`, async t => {
+    const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
+    const doc = openPage(t, html, filename);
+    const header = doc.querySelector('.site-header');
+    const brand = header.querySelector('.brand');
+    assert.equal(brand.getAttribute('href'), './overview.html');
+    assert.ok(brand.querySelector('.brand-mark svg'));
+    assert.match(brand.textContent, /熊本熊带你游九州/);
+    assert.ok(brand.querySelector('small'));
+    assert.equal(header.querySelectorAll('a[href="./overview.html"]').length, 1);
+    const navigation = header.querySelector('nav');
+    assert.ok(navigation, '前后日导航应有独立区域');
+    assert.equal(navigation.querySelector('[rel="prev"]')?.getAttribute('href') ?? null, previous);
+    assert.equal(navigation.querySelector('[rel="next"]')?.getAttribute('href') ?? null, next);
+    assert.equal(navigation.querySelectorAll('a').length, Number(Boolean(previous)) + Number(Boolean(next)));
+    for (const date of navigation.querySelectorAll('.day-link small')) {
+      assert.match(date.textContent, /^12月[678]日$/, '链接下方仅显示月日');
+    }
+  });
+}
+
+for (const [filename, day, date, stops] of [
+  ['index.html', '01', '12月6日', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
+  ['day-two.html', '02', '12月7日', ['樱岛', '国分', '丸尾温泉']],
+  ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']]
+]) {
+  test(`${filename} DAY编号与月日作为旅行笺内唯一主标题，路线及离线图标完整`, async t => {
+    const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
+    const doc = openPage(t, html, filename);
+    const hero = doc.querySelector('.hero');
+    assert.equal(hero.querySelector('h1')?.textContent.trim(), `DAY ${day} · ${date}`);
+    const card = hero.querySelector('.travel-note');
+    assert.ok(card, '每天都应有旅行笺');
+    assert.equal(hero.children.length, 1, '卡片上方不再有独立DAY标题');
+    assert.equal(hero.firstElementChild, card);
+    assert.equal(card.firstElementChild, hero.querySelector('h1'), '主标题直接替换原旅行笺标题');
+    assert.equal(hero.querySelectorAll('h1').length, 1);
+    assert.deepEqual([...card.querySelectorAll('.travel-note-route strong')].map(node => node.textContent), stops);
+    assert.ok(card.querySelector('.cover-signoff [data-guide-mascot]'));
+    for (const use of card.querySelectorAll('use')) {
+      assert.ok(doc.querySelector(use.getAttribute('href')), '旅行笺图标应可离线读取');
+    }
+  });
+}
+
 function routeHasHeading(route, name) {
   return [...route.querySelectorAll('h2, h3, h4, h5, h6')].some(heading =>
     !heading.closest('[hidden]') && name.test(heading.textContent.trim()));
@@ -82,12 +132,8 @@ for (const [filename, expected] of Object.entries(baseline)) {
     }
   });
 
-  test(`${filename} 禁用脚本仍隐藏失效按钮并显示欢迎语`, t => {
+  test(`${filename} 禁用脚本仍隐藏失效按钮`, t => {
     const doc = openPage(t, html, filename);
-    const visible = doc.body.cloneNode(true);
-    for (const element of visible.querySelectorAll('script, style, [hidden]')) element.remove();
-    assert.ok(visible.textContent.replace(/\s+/g, '').includes('下一站，九州。跟着本熊出发吧。'),
-      '无 JS 时正文缺少固定欢迎语');
     assert.equal(doc.querySelector('[data-motion-toggle]'), null, '不应再提供动效开关');
     for (const control of doc.querySelectorAll('[data-mode], [data-train-option], [data-copy]')) {
       assert.ok(control.closest('[hidden]'), `无 JS 时露出失效操作 ${control.outerHTML}`);

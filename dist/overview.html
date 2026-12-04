@@ -48,25 +48,31 @@ img { display: block; max-width: 100%; }
 .brand { gap: 10px; line-height: 1.4; font-weight: 700; color: var(--ink); }
 .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .08em; margin-top: 2px; }
 .brand-mark { display: grid; place-items: center; background: #f6e8dc; border-radius: 9px 9px 14px 9px; width: 34px; height: 38px; color: var(--accent); }
-.overview-return, .day-link, .overview-header-label { color: var(--brown); font-size: 13px; }
-.overview-return, .overview-header-label { margin-left: auto; }
+.day-link, .overview-header-label { color: var(--brown); font-size: 13px; }
+.overview-header-label { margin-left: auto; }
+.day-navigation { display: flex; gap: 20px; margin-left: auto; flex-shrink: 0; }
 .day-link { flex-direction: column; justify-content: center; line-height: 1.6; }
+.day-navigation .day-prev { align-items: flex-start; text-align: left; }
+.day-navigation .day-next { align-items: flex-end; text-align: right; }
 .day-link small { font-size: 11px; }
 .hero { padding-top: clamp(26px, 4vw, 44px); }
-.hero-copy, .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-.hero-copy h1, .section-heading h2, #places-title { margin-top: 10px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.section-heading h2, #places-title { margin-top: 10px; }
 .eyebrow, .place-label, .travel-heading > p { color: var(--brown); font-size: 12px; font-weight: 650; letter-spacing: .07em; }
 .eyebrow::before { content: ""; display: inline-block; width: 19px; height: 1px; margin: 0 8px 4px 0; background: #bf7354; }
-.hero-description, .section-intro, .transport-intro, .check-intro { color: var(--muted); }
-.guide-greeting { color: var(--brown); font-size: 13px; margin-bottom: 4px; }
-.hero-meta, .timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
-.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 12px; }
-.mobile-break { display: none; }
-.photo-collage { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
-.photo-collage figure, .day-two-cover figure { position: relative; overflow: hidden; border-radius: 13px; background: var(--soft); }
-.photo-collage img, .day-two-cover img { width: 100%; height: clamp(180px, 24vw, 280px); object-fit: cover; }
-.photo-collage figcaption, .day-two-cover figcaption { position: absolute; bottom: 10px; left: 10px; max-width: calc(100% - 20px); background: #fffcf4f5; border-radius: 4px; padding: 4px 9px; color: #573d2d; font-size: 12px; }
-.photo-collage figcaption span, .day-two-cover figcaption span { display: block; font-size: 11px; }
+.section-intro, .transport-intro, .check-intro { color: var(--muted); }
+.timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
+.travel-note { position: relative; overflow: hidden; padding: 22px clamp(16px,4vw,36px); border: 1px solid #d8d1be; border-radius: 14px; background: linear-gradient(120deg,#f3eee2,#eef0e5); }
+.travel-note > .eyebrow { margin-bottom: 18px; line-height: 1.85; font-size: 15px; }
+.travel-note .cover-stamp { position: absolute; right: 15px; top: 12px; color: #9a503c; border: 1px solid #c19883; border-radius: 50%; padding: 7px 10px; font-size: 11px; transform: rotate(9deg); line-height: 1.5; text-align: center; }
+.travel-note-route { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; position: relative; }
+.travel-note-route::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-bottom: 1px dashed #ad9276; }
+.travel-note-route > div { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; }
+.travel-note-route svg { width: 78px; height: 78px; padding: 10px; color: #866c4a; background: #faf8f0; border: 1px solid #d8cbb5; border-radius: 50%; margin-bottom: 12px; }
+.travel-note-route strong { font-size: 15px; font-weight: 650; }
+.travel-note-route small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.travel-note .cover-signoff { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #d9d1bd; color: #675741; font-size: 13px; }
+.travel-note .cover-signoff [data-guide-mascot] { width: 44px; }
 .day-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 22px; padding: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 13px; text-align: center; }
 .day-summary > div { display: grid; justify-items: center; padding: 0 6px; }
 .day-summary > div + div { border-left: 1px solid var(--line); }
@@ -226,17 +232,16 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
 @media (max-width: 700px) {
   .site-header { gap: 6px 12px; padding-block: 9px; }
   .site-header .brand { font-size: 13px; }
-  .overview-return, .day-link { font-size: 12px; }
+  .day-link { font-size: 12px; }
   .day-link small { font-size: 10px; }
-  .hero-copy { display: block; }
-  .hero-intro { margin-top: 14px; }
-  .mobile-break { display: initial; }
-  .photo-collage { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .photo-island { grid-column: 1/-1; }
-  .photo-collage img { height: 104px; }
-  .photo-island img { height: 185px; }
-  .photo-collage figcaption { bottom: 5px; left: 5px; padding: 2px 6px; font-size: 11px; }
-  .photo-collage figcaption span { display: inline; margin-left: 5px; }
+  .travel-note { padding: 18px 13px 14px; }
+  .travel-note > .eyebrow { font-size: 13px; margin-bottom: 19px; }
+  .travel-note .cover-stamp { top: 9px; right: 10px; font-size: 9px; padding: 5px 8px; }
+  .travel-note-route { gap: 6px; }
+  .travel-note-route svg { width: 61px; height: 61px; padding: 9px; margin-bottom: 10px; }
+  .travel-note-route::before { top: 31px; }
+  .travel-note-route strong { font-size: 13px; }
+  .travel-note-route small { font-size: 10px; }
   .day-summary { padding-block: 12px; }
   .day-summary small, .day-summary .summary-label { font-size: 11px; }
   .places-grid { grid-template-columns: minmax(0,1fr); }

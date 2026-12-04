@@ -48,25 +48,31 @@ img { display: block; max-width: 100%; }
 .brand { gap: 10px; line-height: 1.4; font-weight: 700; color: var(--ink); }
 .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .08em; margin-top: 2px; }
 .brand-mark { display: grid; place-items: center; background: #f6e8dc; border-radius: 9px 9px 14px 9px; width: 34px; height: 38px; color: var(--accent); }
-.overview-return, .day-link, .overview-header-label { color: var(--brown); font-size: 13px; }
-.overview-return, .overview-header-label { margin-left: auto; }
+.day-link, .overview-header-label { color: var(--brown); font-size: 13px; }
+.overview-header-label { margin-left: auto; }
+.day-navigation { display: flex; gap: 20px; margin-left: auto; flex-shrink: 0; }
 .day-link { flex-direction: column; justify-content: center; line-height: 1.6; }
+.day-navigation .day-prev { align-items: flex-start; text-align: left; }
+.day-navigation .day-next { align-items: flex-end; text-align: right; }
 .day-link small { font-size: 11px; }
 .hero { padding-top: clamp(26px, 4vw, 44px); }
-.hero-copy, .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-.hero-copy h1, .section-heading h2, #places-title { margin-top: 10px; }
+.section-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+.section-heading h2, #places-title { margin-top: 10px; }
 .eyebrow, .place-label, .travel-heading > p { color: var(--brown); font-size: 12px; font-weight: 650; letter-spacing: .07em; }
 .eyebrow::before { content: ""; display: inline-block; width: 19px; height: 1px; margin: 0 8px 4px 0; background: #bf7354; }
-.hero-description, .section-intro, .transport-intro, .check-intro { color: var(--muted); }
-.guide-greeting { color: var(--brown); font-size: 13px; margin-bottom: 4px; }
-.hero-meta, .timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
-.hero-meta { display: flex; flex-wrap: wrap; gap: 6px 15px; margin-top: 12px; }
-.mobile-break { display: none; }
-.photo-collage { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
-.photo-collage figure, .day-two-cover figure { position: relative; overflow: hidden; border-radius: 13px; background: var(--soft); }
-.photo-collage img, .day-two-cover img { width: 100%; height: clamp(180px, 24vw, 280px); object-fit: cover; }
-.photo-collage figcaption, .day-two-cover figcaption { position: absolute; bottom: 10px; left: 10px; max-width: calc(100% - 20px); background: #fffcf4f5; border-radius: 4px; padding: 4px 9px; color: #573d2d; font-size: 12px; }
-.photo-collage figcaption span, .day-two-cover figcaption span { display: block; font-size: 11px; }
+.section-intro, .transport-intro, .check-intro { color: var(--muted); }
+.timezone-note, .interaction-hint, .map-note, .storage-note { color: var(--muted); font-size: 12px; }
+.travel-note { position: relative; overflow: hidden; padding: 22px clamp(16px,4vw,36px); border: 1px solid #d8d1be; border-radius: 14px; background: linear-gradient(120deg,#f3eee2,#eef0e5); }
+.travel-note > .eyebrow { margin-bottom: 18px; line-height: 1.85; font-size: 15px; }
+.travel-note .cover-stamp { position: absolute; right: 15px; top: 12px; color: #9a503c; border: 1px solid #c19883; border-radius: 50%; padding: 7px 10px; font-size: 11px; transform: rotate(9deg); line-height: 1.5; text-align: center; }
+.travel-note-route { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; position: relative; }
+.travel-note-route::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-bottom: 1px dashed #ad9276; }
+.travel-note-route > div { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; }
+.travel-note-route svg { width: 78px; height: 78px; padding: 10px; color: #866c4a; background: #faf8f0; border: 1px solid #d8cbb5; border-radius: 50%; margin-bottom: 12px; }
+.travel-note-route strong { font-size: 15px; font-weight: 650; }
+.travel-note-route small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+.travel-note .cover-signoff { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #d9d1bd; color: #675741; font-size: 13px; }
+.travel-note .cover-signoff [data-guide-mascot] { width: 44px; }
 .day-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 22px; padding: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 13px; text-align: center; }
 .day-summary > div { display: grid; justify-items: center; padding: 0 6px; }
 .day-summary > div + div { border-left: 1px solid var(--line); }
@@ -226,17 +232,16 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
 @media (max-width: 700px) {
   .site-header { gap: 6px 12px; padding-block: 9px; }
   .site-header .brand { font-size: 13px; }
-  .overview-return, .day-link { font-size: 12px; }
+  .day-link { font-size: 12px; }
   .day-link small { font-size: 10px; }
-  .hero-copy { display: block; }
-  .hero-intro { margin-top: 14px; }
-  .mobile-break { display: initial; }
-  .photo-collage { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px; }
-  .photo-island { grid-column: 1/-1; }
-  .photo-collage img { height: 104px; }
-  .photo-island img { height: 185px; }
-  .photo-collage figcaption { bottom: 5px; left: 5px; padding: 2px 6px; font-size: 11px; }
-  .photo-collage figcaption span { display: inline; margin-left: 5px; }
+  .travel-note { padding: 18px 13px 14px; }
+  .travel-note > .eyebrow { font-size: 13px; margin-bottom: 19px; }
+  .travel-note .cover-stamp { top: 9px; right: 10px; font-size: 9px; padding: 5px 8px; }
+  .travel-note-route { gap: 6px; }
+  .travel-note-route svg { width: 61px; height: 61px; padding: 9px; margin-bottom: 10px; }
+  .travel-note-route::before { top: 31px; }
+  .travel-note-route strong { font-size: 13px; }
+  .travel-note-route small { font-size: 10px; }
   .day-summary { padding-block: 12px; }
   .day-summary small, .day-summary .summary-label { font-size: 11px; }
   .places-grid { grid-template-columns: minmax(0,1fr); }
@@ -261,17 +266,6 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
   .site-footer { padding-bottom: 0; }
 }
 
-.day-three-cover { position: relative; overflow: hidden; padding: 22px clamp(16px,4vw,36px); border: 1px solid #d8d1be; border-radius: 14px; background: linear-gradient(120deg,#f3eee2,#eef0e5); }
-.day-three-cover > .eyebrow { margin-bottom: 18px; }
-.day-three-cover .cover-stamp { position: absolute; right: 15px; top: 12px; color: #9a503c; border: 1px solid #c19883; border-radius: 50%; padding: 7px 10px; font-size: 11px; transform: rotate(9deg); line-height: 1.5; text-align: center; }
-.day-three-route { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; position: relative; }
-.day-three-route::before { content: ""; position: absolute; top: 44px; left: 12%; right: 12%; border-bottom: 1px dashed #ad9276; }
-.day-three-route > div { position: relative; display: grid; justify-items: center; align-content: start; text-align: center; }
-.day-three-route svg { width: 78px; height: 78px; padding: 10px; color: #866c4a; background: #faf8f0; border: 1px solid #d8cbb5; border-radius: 50%; margin-bottom: 12px; }
-.day-three-route strong { font-size: 15px; font-weight: 650; }
-.day-three-route small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
-.day-three-cover .cover-signoff { display: flex; gap: 12px; align-items: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid #d9d1bd; color: #675741; font-size: 13px; }
-.day-three-cover .cover-signoff [data-guide-mascot] { width: 44px; }
 .day-three-assumption { padding: 14px 0; margin-bottom: 16px; border-block: 1px solid var(--line); color: var(--muted); font-size: 14px; }
 .day-three-assumption strong { color: var(--brown); }
 .connection-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin: 20px 0; font-size: 13px; font-variant-numeric: tabular-nums; text-align: left; }
@@ -284,14 +278,6 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
 .day-three .walking-note { padding: 13px 0; margin-top: 14px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
 .day-three .sources li { margin-block: 9px; }
 @media (max-width: 700px) {
-  .day-three-cover { padding: 18px 13px 14px; }
-  .day-three-cover > .eyebrow { font-size: 10px; margin-bottom: 19px; }
-  .day-three-cover .cover-stamp { top: 9px; right: 10px; font-size: 9px; padding: 5px 8px; }
-  .day-three-route { gap: 6px; }
-  .day-three-route svg { width: 61px; height: 61px; padding: 9px; margin-bottom: 10px; }
-  .day-three-route::before { top: 31px; }
-  .day-three-route strong { font-size: 13px; }
-  .day-three-route small { font-size: 10px; }
   .connection-table { font-size: 12px; }
   .connection-table th, .connection-table td { padding: 11px 5px; }
   .day-three .day-summary small { font-size: 10px; }
@@ -312,17 +298,17 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
 
   <a class="skip-link" href="#itinerary">跳到行程</a>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="本熊旅行手帖，回到顶部"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#guide-paw"/></svg></span><span>熊本熊带你游九州<small>九州 旅のしおり</small></span></a>
-    <a class="overview-return" href="./overview.html">← 行程总览</a>
-    <a class="header-date day-link" href="./day-two.html" aria-label="返回第二天攻略">← 第二天<small>12月7日 · 樱岛与温泉</small></a>
+    <a class="brand" href="./overview.html" aria-label="熊本熊带你游九州，返回行程总览"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#guide-paw"/></svg></span><span>熊本熊带你游九州<small>九州 旅のしおり</small></span></a>
+    <nav class="day-navigation" aria-label="每日攻略导航">
+      <a class="day-link day-prev" rel="prev" href="./day-two.html" aria-label="返回第二天攻略">← 第二天<small>12月7日</small></a>
+    </nav>
   </header>
   <main id="top" class="page-content">
     <div data-guide-panel="itinerary">
       <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy"><div><p class="eyebrow">DAY 03 · 神宫与山间牧场</p><h1 id="hero-title">存好箱子，跟本熊<br><em>先去山脚下看牧场。</em></h1></div><div class="hero-intro"><p class="guide-greeting">下一站，九州。跟着本熊出发吧。</p><p class="hero-description">寄箱后轻装步行去牧场，坐巴士回来参拜。<br>下午取箱，搭Access与特急去宫崎。</p><div class="hero-meta"><span>2026.12.08 周二</span><span>2人 · 1只大箱子</span></div></div></div>
-        <div class="day-three-cover" aria-label="今天的路线：雾岛神宫、高千穗牧场、宫崎">
-          <p class="eyebrow">本熊的第三张旅行笺</p><span class="cover-stamp" aria-hidden="true">九州<br>山间散步</span>
-          <div class="day-three-route">
+        <div class="travel-note" aria-label="今天的路线：雾岛神宫、高千穗牧场、宫崎">
+          <h1 id="hero-title" class="eyebrow">DAY 03 · 12月8日</h1><span class="cover-stamp" aria-hidden="true">九州<br>山间散步</span>
+          <div class="travel-note-route">
             <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 13q25 6 50 0M10 18h44M13 28h38M21 18v37m22-37v37M17 55h9m12 0h9M29 20v7m6-7v7" stroke="#ac4b37" stroke-linecap="round"/><path d="M8 59h48M25 45h14v14M20 43l12-8 12 8" stroke-linejoin="round"/></svg><strong>雾岛神宫</strong><small>上午寄存 · 午后参拜</small></div>
             <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m5 33 16-20 11 12 9-17 18 25M3 46q14-17 29-1t29-3M4 56q21-12 56-1" stroke="#758568" stroke-linecap="round"/><path d="M35 39v13m12-12v12M30 42h23m-24 7h25" stroke="#9e7752"/><circle cx="13" cy="13" r="4" stroke="#bb9159"/></svg><strong>高千穗牧场</strong><small>步行 · 午餐与山景</small></div>
             <div><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#guide-train"/></svg><strong>宫崎</strong><small>18:42 · 到站过夜</small></div>

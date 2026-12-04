@@ -124,36 +124,56 @@ for (const width of [320, 390]) {
   });
 }
 
-for (const width of [375, 390, 430]) {
-  test(`${width}px 手机标题与独立实景照片不重叠`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 844 });
-    await page.goto('/');
-    const layout = await page.evaluate(() => {
-      const title = document.querySelector('#hero-title');
-      const style = getComputedStyle(title);
-      return {
-        titleBottom: title.getBoundingClientRect().bottom,
-        fontSize: parseFloat(style.fontSize),
-        letterSpacing: parseFloat(style.letterSpacing) || 0,
-        photoTop: document.querySelector('.photo-collage').getBoundingClientRect().top
-      };
+for (const [url, day, date] of [['/', '01', '12月6日'], ['/day-two.html', '02', '12月7日'], ['/day-three.html', '03', '12月8日']]) {
+  for (const width of [320, 390, 430, 1280]) {
+    test(`${width}px DAY ${day} 精简标题与旅行笺完整显示、不重叠`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(url);
+      await expect(page.locator('#hero-title')).toHaveText(`DAY ${day} · ${date}`);
+      await expect(page.locator('.travel-note')).toBeInViewport();
+      await expect(page.locator('.travel-note-route svg')).toHaveCount(3);
+      const layout = await page.evaluate(() => {
+        const title = document.querySelector('#hero-title');
+        const card = document.querySelector('.travel-note');
+        const captionRange = document.createRange();
+        captionRange.selectNodeContents(card.querySelector('.eyebrow'));
+        const caption = captionRange.getBoundingClientRect();
+        const stamp = card.querySelector('.cover-stamp').getBoundingClientRect();
+        return {
+          fontSize: parseFloat(getComputedStyle(title).fontSize),
+          placeFontSize: parseFloat(getComputedStyle(card.querySelector('.travel-note-route strong')).fontSize),
+          titleHeight: title.getBoundingClientRect().height,
+          titleLineHeight: parseFloat(getComputedStyle(title).lineHeight),
+          titleTopInset: title.getBoundingClientRect().top - card.getBoundingClientRect().top,
+          routeGap: card.querySelector('.travel-note-route').getBoundingClientRect().top - title.getBoundingClientRect().bottom,
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          clipped: [...card.querySelectorAll('strong, small, .cover-signoff')]
+            .some(node => node.scrollWidth > node.clientWidth + 1),
+          captionOverlap: caption.left < stamp.right && caption.right > stamp.left &&
+            caption.top < stamp.bottom && caption.bottom > stamp.top
+        };
+      });
+      expect(layout.fontSize).toBeGreaterThanOrEqual(layout.placeFontSize);
+      expect(layout.titleHeight).toBeLessThanOrEqual(layout.titleLineHeight + 1);
+      expect(layout.titleTopInset).toBeGreaterThanOrEqual(12);
+      expect(layout.titleTopInset).toBeLessThanOrEqual(32);
+      expect(layout.routeGap).toBeGreaterThanOrEqual(12);
+      expect(layout.routeGap).toBeLessThanOrEqual(28);
+      expect(layout.overflow).toBe(false);
+      expect(layout.clipped).toBe(false);
+      expect(layout.captionOverlap).toBe(false);
     });
-    expect(layout.fontSize).toBeGreaterThanOrEqual(28);
-    expect(layout.fontSize).toBeLessThanOrEqual(32);
-    expect(layout.letterSpacing / layout.fontSize).toBeLessThanOrEqual(.03);
-    expect(layout.photoTop).toBeGreaterThanOrEqual(layout.titleBottom);
-  });
+  }
 }
 
-test('离线打开下载的 HTML 仍能显示所有照片并切换路线', async ({ page }) => {
+test('离线打开下载的 HTML 仍能显示旅行笺并切换路线', async ({ page }) => {
   await page.context().setOffline(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(new URL('../../dist/index.html', import.meta.url).href);
-  await expect(page.locator('.photo-collage img')).toHaveCount(3);
-  expect(await page.locator('.photo-collage img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
-  expect(await page.locator('.photo-collage img').evaluateAll(images => images.every(image =>
-    Number(image.getAttribute('width')) === image.naturalWidth && Number(image.getAttribute('height')) === image.naturalHeight
-  ))).toBe(true);
+  await expect(page.locator('.travel-note-route svg')).toHaveCount(3);
+  await expect(page.locator('.cover-signoff [data-guide-mascot]')).toBeVisible();
+  const icon = page.locator('.travel-note-route use');
+  expect(await icon.evaluate(node => Boolean(document.querySelector(node.getAttribute('href'))))).toBe(true);
   await page.locator('[data-mode="late"]').click();
   await expect(page.locator('[data-stop="tenmonkan"] .stop-number')).toHaveText('06');
   await expect(page.locator('[data-route="late"]')).toBeVisible();
@@ -162,7 +182,7 @@ test('离线打开下载的 HTML 仍能显示所有照片并切换路线', async
 test('手机正文放大后仍能完整阅读且不横向溢出', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto('/');
-  await page.addStyleTag({ content: '.stop-body, .hero-description, .stop summary p { font-size: 20px; }' });
+  await page.addStyleTag({ content: '.stop-body, .travel-note small, .stop summary p { font-size: 20px; }' });
   await page.locator('#stop-senganen').scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await expect(page.locator('#stop-senganen .stop-body')).toBeVisible();
@@ -178,7 +198,7 @@ for (const width of [320, 390, 620, 1280]) {
     await expect(page.locator('#itinerary')).toContainText('福冈');
     await expect(page.locator('#itinerary')).toContainText('鹿儿岛');
     await expect(page.locator('[data-route="normal"]')).toBeVisible();
-    expect(await page.locator('.photo-collage img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0))).toBe(true);
+    await expect(page.locator('.travel-note-route svg')).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (width === 390) await page.screenshot({ path: 'test-results/mobile-preview.png', fullPage: true });
     await page.getByRole('button', { name: '晚到备选', exact: true }).click();

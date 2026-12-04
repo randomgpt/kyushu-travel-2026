@@ -70,18 +70,6 @@ test('车次卡按出发、耗时、到达组织，保留三班参考信息', ()
   dom.window.close();
 });
 
-test('手机攻略保留三张内嵌 WebP 实景照片', () => {
-  const dom = new JSDOM(html);
-  const photos = [...dom.window.document.querySelectorAll('.photo-collage img')];
-  assert.equal(photos.length, 3);
-  for (const photo of photos) {
-    assert.ok(photo.src.startsWith('data:image/webp;base64,'), '照片应使用 WebP 编码');
-    const bytes = Buffer.from(photo.src.split(',')[1], 'base64');
-    assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
-    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-  }
-  dom.window.close();
-});
 
 function openPage({ saved, blocked = false, readBlocked = false, url = 'https://randomgpt.github.io/kyushu-travel-2026/' } = {}) {
   const errors = [];
@@ -189,11 +177,10 @@ for (const saved of ['{bad', '{"version":2,"mode":"late","checked":["maps"]}']) 
 test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚本图片', () => {
   const { dom, doc } = openPage({ url: 'file:///travel/index.html' });
   assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"]').length, 0);
-  const photos = [...doc.querySelectorAll('.photo-collage img')];
-  assert.ok(photos.length >= 3, '观光手册应包含鹿儿岛实景照片');
-  for (const photo of photos) {
-    assert.match(photo.src, /^data:image\/(jpeg|webp);base64,/);
-    assert.ok(photo.alt.length > 3);
+  const icons = [...doc.querySelectorAll('.travel-note-route svg')];
+  assert.equal(icons.length, 3, '离线版应包含旅行笺的三个路线图标');
+  for (const use of doc.querySelectorAll('.travel-note-route use')) {
+    assert.ok(doc.querySelector(use.getAttribute('href')));
   }
   assert.equal(doc.querySelectorAll('[data-check]').length, 6);
   for (const link of doc.querySelectorAll('a[href^="#"]')) {

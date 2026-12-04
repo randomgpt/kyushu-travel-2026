@@ -102,9 +102,8 @@ test('无JS也可读完整岛上玩法与中文交通，锚点地图和离线下
   assert.match(doc.querySelector('#hotel-arrival').textContent, /未定|未订/);
   assert.doesNotMatch(doc.body.textContent, /打车|出租车|包车|予約司机/);
   assert.equal(doc.querySelectorAll('script[src], link[rel="stylesheet"], iframe').length, 0);
-  const photo = doc.querySelector('.day-two-cover img');
-  assert.match(photo.src, /^data:image\/webp;base64,/);
-  assert.match(photo.alt, /樱岛/);
+  assert.equal(doc.querySelectorAll('.travel-note-route svg').length, 3);
+  assert.match(doc.querySelector('.travel-note').textContent, /樱岛.*国分.*丸尾温泉/s);
   for (const link of doc.querySelectorAll('a[target="_blank"]')) {
     assert.equal(new URL(link.href).protocol, 'https:');
     assert.match(link.rel, /noopener/);
