@@ -1,8 +1,4 @@
-.day-two-cover { display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); gap: 28px; align-items: center; }
-.cover-note ol { padding: 0; margin: 12px 0; list-style: none; }
-.cover-note li { display: flex; align-items: baseline; gap: 15px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.cover-note li span { color: var(--brown); font-size: 12px; }
-.cover-note > p:last-child, .day-two-assumption, .reading-list, .hotel-options p { color: var(--muted); }
+.day-two-assumption, .reading-list, .hotel-options p { color: var(--muted); }
 .day-two-assumption { padding: 14px 0; border-block: 1px solid var(--line); font-size: 14px; }
 .day-two-assumption strong { color: var(--brown); }
 .island-guide h3, .island-guide p + p, .island-guide ul, .hotel-options p { margin-top: 8px; }
@@ -23,12 +19,5 @@
 .day-two-rail { background: white; }
 .hotel-options a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 700px) {
-  .day-two-cover { display: block; }
-  .day-two-cover img { height: auto; aspect-ratio: 1.8; }
-  .cover-note { margin-top: 12px; }
-  .cover-note .eyebrow, .cover-note > p:last-child { display: none; }
-  .cover-note ol { display: flex; flex-wrap: wrap; gap: 3px 12px; justify-content: center; }
-  .cover-note li { display: inline; font-size: 12px; padding: 0; border: 0; }
-  .cover-note li span { margin-right: 3px; font-size: 11px; }
   .day-two-table { font-size: 12px; }
 }

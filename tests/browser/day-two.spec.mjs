@@ -113,13 +113,12 @@ test('手机可在两天之间往返，状态互不覆盖，第二天入口有�
   await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
 });
 
-test('第二天单文件断网可看照片、展开玩法、切换车次与读取交通步骤', async ({ page }) => {
+test('第二天单文件断网可看旅行笺、展开玩法、切换车次与读取交通步骤', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.context().setOffline(true);
   await page.goto(new URL('../../dist/day-two.html', import.meta.url).href);
-  const photo = page.locator('.day-two-cover img');
-  await expect(photo).toHaveCount(1);
-  expect(await photo.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect(page.locator('.travel-note-route svg')).toHaveCount(3);
+  await expect(page.locator('.travel-note')).toContainText('丸尾温泉');
   await page.locator('.bottom-nav a[href="#places"]').click();
   await page.locator('.island-options summary').click();
   await expect(page.locator('.island-options dl')).toBeVisible();
