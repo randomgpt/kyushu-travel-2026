@@ -4,6 +4,51 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 for (const width of [320, 390, 1280]) {
+  test(`${width}px 每日图标在右上角，底部日期说明醒目且卡片空白处可进入攻略`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [href, icon, label] of [
+      ['./index.html', 'shimazu', '第一天-周日'],
+      ['./day-two.html', 'sakurajima', '第二天-周一'],
+      ['./day-three.html', 'kirishima', '第三天-周二']
+    ]) {
+      await page.goto('/overview.html');
+      const card = page.locator(`.guide-card[href="${href}"]`);
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator('[data-day-icon]')).toHaveAttribute('data-day-icon', icon);
+      await expect(card.locator('.guide-bottom')).toHaveText(label);
+      const layout = await card.evaluate(card => {
+        const box = card.getBoundingClientRect();
+        const icon = card.querySelector('[data-day-icon]').getBoundingClientRect();
+        const date = card.querySelector('.guide-date').getBoundingClientRect();
+        const title = card.querySelector('h3').getBoundingClientRect();
+        return {
+          iconRight: icon.right - box.left,
+          cardWidth: box.width,
+          iconTop: icon.top,
+          titleBottom: title.bottom,
+          dateRight: date.right,
+          iconLeft: icon.left,
+          footerSize: parseFloat(getComputedStyle(card.querySelector('.guide-bottom')).fontSize),
+          clipped: card.scrollWidth > card.clientWidth + 1
+        };
+      });
+      expect(layout.iconRight).toBeGreaterThan(layout.cardWidth / 2);
+      expect(layout.iconTop).toBeLessThan(layout.titleBottom);
+      expect(layout.dateRight).toBeLessThanOrEqual(layout.iconLeft);
+      expect(layout.footerSize).toBeGreaterThanOrEqual(15);
+      expect(layout.clipped).toBe(false);
+      const box = await card.boundingBox();
+      await card.click({ position: { x: box.width - 8, y: box.height - 8 } });
+      await expect(page).toHaveURL(new RegExp(href.slice(2).replace('.', '\\.') + '$'));
+    }
+    await page.goto('/overview.html');
+    await page.locator('.guide-card').first().focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/index\.html$/);
+  });
+}
+
+for (const width of [320, 390, 1280]) {
   test(`${width}px 七县封面完整显示，手机不裁掉两侧景物`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/overview.html');

@@ -280,18 +280,21 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
 .overview-section-heading h2 { margin-top: 5px; }
 .overview-section-heading > p { color: var(--muted); font-size: 12px; }
 .guide-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
-.guide-card, .planned-card { display: grid; height: 100%; grid-template-columns: auto minmax(0,1fr); gap: 5px 18px; align-content: center; padding: 18px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
-.guide-card { background: var(--card); }
-.guide-date { grid-column: 1; grid-row: 1/4; align-self: center; padding-right: 16px; border-right: 1px solid var(--line); display: flex; flex-direction: column-reverse; }
-.guide-date time { font-size: 32px; font-weight: 700; line-height: 1.2; color: #a83d2b; font-variant-numeric: tabular-nums; }
-.guide-date > span, .guide-status { font-size: 11px; color: var(--brown); }
+.guide-card, .planned-card { display: grid; height: 100%; grid-template-columns: minmax(0,1fr) auto; gap: 5px 18px; align-content: start; padding: 18px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); text-decoration: none; }
+.guide-card { grid-template-rows: auto auto 1fr auto; background: var(--card); }
+.guide-date { grid-column: 1; grid-row: 1; }
+.guide-date time { font-size: 16px; font-weight: 650; line-height: 1.5; color: #a83d2b; font-variant-numeric: tabular-nums; }
+.guide-status { grid-column: 2; grid-row: 1; justify-self: end; font-size: 11px; color: var(--brown); }
+.guide-day-icon { grid-column: 2; grid-row: 1/3; align-self: start; justify-self: end; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 12px; background: var(--soft); color: var(--brown); }
+.guide-day-icon svg { display: block; width: 46px; height: 46px; }
+.guide-card h3, .planned-card h3 { grid-column: 1; grid-row: 2; }
 .guide-card h3 { font-size: 20px; }
-.guide-description { font-size: 14px; color: var(--muted); }
-.guide-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; grid-column: 1/-1; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--brown); font-size: 12px; }
-.guide-bottom strong { color: #a73b2a; }
+.guide-description { grid-column: 1/-1; grid-row: 3; font-size: 14px; color: var(--muted); }
+.guide-bottom { grid-column: 1/-1; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--brown); font-size: 16px; font-weight: 650; }
+.guide-card .guide-bottom { grid-row: 4; }
 .planned-card { background: #f6f2eb; padding-block: 13px; }
 .planned-card h3 { font-size: 16px; font-weight: 550; }
-.planned-card .guide-date time { color: #796657; font-size: 24px; }
+.planned-card .guide-date time { color: #796657; font-size: 14px; }
 .overview-footer { margin-top: 24px; padding: 10px 0 max(32px,env(safe-area-inset-bottom)); }
 @media (hover: hover) { .guide-card:hover { border-color: #bb8e70; background: #fff9f0; } }
 @media (max-width: 700px) {
@@ -300,6 +303,7 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
   .overview-header-label { font-size: 11px; }
   .guide-grid { grid-template-columns: minmax(0,1fr); }
   .guide-card, .planned-card { gap: 5px 12px; padding-inline: 15px; }
+  .guide-bottom { font-size: 15px; }
 }
 </style>
 </head>
@@ -325,15 +329,15 @@ progress::-moz-progress-bar { border-radius: 8px; background: #567452; }
     <div class="bear-note"><span aria-hidden="true" data-guide-mascot="welcome"></span><div><strong>本熊来带路</strong><p>今天去哪，先翻开当天攻略。本熊把乘车步骤放好了，走累了咱们就歇一歇。</p></div></div>
     <section id="daily-guides" class="overview-days" aria-labelledby="guides-title">
       <div class="overview-section-heading"><div><p class="eyebrow">DAILY GUIDE / 一日一页</p><h2 id="guides-title">每天，一段新风景</h2></div><p><strong data-ready-count>3</strong> / 9 天已整理</p></div>
-      <ol class="guide-grid"><li data-day="1" data-status="ready"><a class="guide-card" href="./index.html"><div class="guide-date"><time datetime="2026-12-06">06</time><span>12月 · 周日</span></div><span class="guide-status">攻略已整理</span><h3>福冈 → 鹿儿岛</h3><p class="guide-description">上午抵达福冈，搭新干线南下。下午仙岩园，晚上天文馆。</p><div class="guide-bottom"><span>机场换乘 · 新干线 · 庭园</span><strong>打开攻略 <span aria-hidden="true">↗</span></strong></div></a></li>
-<li data-day="2" data-status="ready"><a class="guide-card" href="./day-two.html"><div class="guide-date"><time datetime="2026-12-07">07</time><span>12月 · 周一</span></div><span class="guide-status">攻略已整理</span><h3>樱岛 → 丸尾温泉</h3><p class="guide-description">坐船看火山、走海岸。下午搭JR和巴士，晚上泡温泉。</p><div class="guide-bottom"><span>岛上周游 · 公共交通 · 温泉</span><strong>打开攻略 <span aria-hidden="true">↗</span></strong></div></a></li>
-<li data-day="3" data-status="ready"><a class="guide-card" href="./day-three.html"><div class="guide-date"><time datetime="2026-12-08">08</time><span>12月 · 周二</span></div><span class="guide-status">攻略已整理</span><h3>雾岛神宫 → 宫崎</h3><p class="guide-description">寄箱后先步行去高千穗牧场，巴士返回再参拜神宫。搭Access到JR站，雾岛14号直达宫崎。</p><div class="guide-bottom"><span>提前购票 · 牧场散步 · 特急直达</span><strong>打开攻略 <span aria-hidden="true">↗</span></strong></div></a></li>
-<li data-day="4" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-09">09</time><span>12月 · 周三</span></div><span class="guide-status">待规划</span><h3>行程待规划</h3></article></li>
-<li data-day="5" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-10">10</time><span>12月 · 周四</span></div><span class="guide-status">待规划</span><h3>行程待规划</h3></article></li>
-<li data-day="6" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-11">11</time><span>12月 · 周五</span></div><span class="guide-status">待规划</span><h3>行程待规划</h3></article></li>
-<li data-day="7" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-12">12</time><span>12月 · 周六</span></div><span class="guide-status">待规划</span><h3>行程待规划</h3></article></li>
-<li data-day="8" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-13">13</time><span>12月 · 周日</span></div><span class="guide-status">待规划</span><h3>到福冈看球</h3></article></li>
-<li data-day="9" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-14">14</time><span>12月 · 周一</span></div><span class="guide-status">待规划</span><h3>18:15 返程</h3></article></li></ol>
+      <ol class="guide-grid"><li data-day="1" data-status="ready"><a class="guide-card" href="./index.html"><div class="guide-date"><time datetime="2026-12-06">12月06日</time></div><span class="guide-day-icon" data-day-icon="shimazu" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><circle cx="32" cy="32" r="23" stroke-width="4"/><path d="M9 32h46M32 9v46" stroke-width="4"/></svg></span><h3>福冈 → 鹿儿岛</h3><p class="guide-description">上午抵达福冈，搭新干线南下。下午仙岩园，晚上天文馆。</p><div class="guide-bottom"><span>第一天-周日</span></div></a></li>
+<li data-day="2" data-status="ready"><a class="guide-card" href="./day-two.html"><div class="guide-date"><time datetime="2026-12-07">12月07日</time></div><span class="guide-day-icon" data-day-icon="sakurajima" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 43 18-23 8 6 9-6 17 23M20 27l7 7 6-4 8 5 7-7" stroke="#758568" stroke-linejoin="round"/><path d="M7 50q8-5 16 0t16 0 18 0M7 57q8-5 16 0t16 0 18 0" stroke="#9e7752" stroke-linecap="round"/><path d="M31 18c-7-7 7-7 0-14m9 12c-5-5 5-6 2-11" stroke="#ac4b37" stroke-linecap="round"/></svg></span><h3>樱岛 → 丸尾温泉</h3><p class="guide-description">坐船看火山、走海岸。下午搭JR和巴士，晚上泡温泉。</p><div class="guide-bottom"><span>第二天-周一</span></div></a></li>
+<li data-day="3" data-status="ready"><a class="guide-card" href="./day-three.html"><div class="guide-date"><time datetime="2026-12-08">12月08日</time></div><span class="guide-day-icon" data-day-icon="kirishima" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 13q25 6 50 0M10 18h44M13 28h38M21 18v37m22-37v37M17 55h9m12 0h9M29 20v7m6-7v7" stroke="#ac4b37" stroke-linecap="round"/><path d="M8 59h48M25 45h14v14M20 43l12-8 12 8" stroke-linejoin="round"/></svg></span><h3>雾岛神宫 → 宫崎</h3><p class="guide-description">寄箱后先步行去高千穗牧场，巴士返回再参拜神宫。搭Access到JR站，雾岛14号直达宫崎。</p><div class="guide-bottom"><span>第三天-周二</span></div></a></li>
+<li data-day="4" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-09">12月09日</time></div><span class="guide-status">待规划</span><h3>行程待规划</h3><div class="guide-bottom"><span>第四天-周三</span></div></article></li>
+<li data-day="5" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-10">12月10日</time></div><span class="guide-status">待规划</span><h3>行程待规划</h3><div class="guide-bottom"><span>第五天-周四</span></div></article></li>
+<li data-day="6" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-11">12月11日</time></div><span class="guide-status">待规划</span><h3>行程待规划</h3><div class="guide-bottom"><span>第六天-周五</span></div></article></li>
+<li data-day="7" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-12">12月12日</time></div><span class="guide-status">待规划</span><h3>行程待规划</h3><div class="guide-bottom"><span>第七天-周六</span></div></article></li>
+<li data-day="8" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-13">12月13日</time></div><span class="guide-status">待规划</span><h3>到福冈看球</h3><div class="guide-bottom"><span>第八天-周日</span></div></article></li>
+<li data-day="9" data-status="planned"><article class="planned-card"><div class="guide-date"><time datetime="2026-12-14">12月14日</time></div><span class="guide-status">待规划</span><h3>18:15 返程</h3><div class="guide-bottom"><span>第九天-周一</span></div></article></li></ol>
     </section>
     <footer class="overview-footer"><span>九州旅行案内 · 2026</span><a href="./overview.html" download="overview.html">下载离线版 HTML</a><a href="#top">回到顶部 ↑</a></footer>
   </main>
