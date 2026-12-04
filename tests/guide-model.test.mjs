@@ -24,7 +24,7 @@ test('部分勾选时文案显示已确认项数', () => {
 });
 
 test('六项和八项清单分别按实际总数计算进度', () => {
-  const firstDay = getProgressView(['hotel', 'tickets', 'train'], CHECKLIST_IDS);
+  const firstDay = getProgressView(['hotel', 'railpass', 'reservation'], CHECKLIST_IDS);
   assert.equal(firstDay.completed, 3);
   assert.equal(firstDay.total, 6);
   assert.equal(firstDay.percent, 50);

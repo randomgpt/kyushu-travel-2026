@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { restoreState, setMode, toggleCheck, readState, writeState, STORAGE_KEY } from '../src/model.mjs';
 
+test('改用Pass后不继承旧赠票确认，新兑换和指定席项目独立保存', () => {
+  const restored = restoreState('{"version":1,"mode":"late","checked":["hotel","tickets","train","baggage","maps"]}');
+  assert.deepEqual(restored, { version: 1, mode: 'late', checked: ['hotel', 'baggage', 'maps'] });
+  const next = toggleCheck(toggleCheck(restored, 'railpass'), 'reservation');
+  assert.deepEqual(next.checked, ['hotel', 'baggage', 'maps', 'railpass', 'reservation']);
+  assert.deepEqual(restoreState(JSON.stringify(next)), next);
+});
+
 test('损坏或不兼容的存储不会阻止使用默认路线', () => {
   for (const value of [null, '', '{bad', 'null', '[]', '{"version":9,"mode":"late"}']) {
     assert.deepEqual(restoreState(value), { version: 1, mode: 'normal', checked: [] });
@@ -9,10 +17,10 @@ test('损坏或不兼容的存储不会阻止使用默认路线', () => {
 });
 
 test('恢复合法选择并剔除非法路线、未知项及重复清单项', () => {
-  assert.deepEqual(restoreState('{"version":1,"mode":"late","checked":["hotel","tickets","hotel","unknown",12]}'), {
-    version: 1, mode: 'late', checked: ['hotel', 'tickets']
+  assert.deepEqual(restoreState('{"version":1,"mode":"late","checked":["hotel","railpass","hotel","unknown",12]}'), {
+    version: 1, mode: 'late', checked: ['hotel', 'railpass']
   });
-  assert.deepEqual(restoreState('{"version":1,"mode":"injected","checked":"tickets"}'), {
+  assert.deepEqual(restoreState('{"version":1,"mode":"injected","checked":"railpass"}'), {
     version: 1, mode: 'normal', checked: []
   });
 });
@@ -26,10 +34,10 @@ test('切换路线保留清单且不改变旧状态，非法路线不生效', ()
 
 test('勾选可取消且不会写入未知项，不修改原清单', () => {
   const before = { version: 1, mode: 'late', checked: [] };
-  const checked = toggleCheck(before, 'tickets');
-  assert.deepEqual(checked.checked, ['tickets']);
+  const checked = toggleCheck(before, 'railpass');
+  assert.deepEqual(checked.checked, ['railpass']);
   assert.deepEqual(before.checked, []);
-  assert.deepEqual(toggleCheck(checked, 'tickets').checked, []);
+  assert.deepEqual(toggleCheck(checked, 'railpass').checked, []);
   assert.deepEqual(toggleCheck(before, '__proto__'), before);
 });
 

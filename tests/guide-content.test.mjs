@@ -7,7 +7,7 @@ const baseline = JSON.parse(await readFile(new URL('./fixtures/guide-content.jso
 const panelLabels = { itinerary: '行程', transport: '交通', places: '地点', checklist: '清单' };
 const panels = Object.keys(panelLabels);
 const checkIds = {
-  'index.html': ['hotel', 'tickets', 'train', 'baggage', 'documents', 'maps'],
+  'index.html': ['hotel', 'railpass', 'reservation', 'baggage', 'documents', 'maps'],
   'day-two.html': ['baggage', 'pass', 'island-bus', 'ferry', 'maruo-hotel', 'dinner', 'towel', 'offline']
 };
 const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.html': 306697 };
