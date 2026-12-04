@@ -57,7 +57,6 @@
       "hakata-to-kagoshima": 7
     },
     "sources": [
-      "https://www.klook.com/zh-CN/tetris/promo/kagoshima/",
       "https://www.fukuoka-airport.jp/flight/transit/",
       "https://timetable.jr-odekake.net/train-timetable/90891?date=20261206",
       "https://timetable.jr-odekake.net/train-timetable/316331?date=20261206",
@@ -68,7 +67,6 @@
       "https://www.kagoshima-yokanavi.jp/cvb/education/10002",
       "https://www.kagoshima-kankou.com/guide/10527",
       "https://eco.mtk.nao.ac.jp/koyomi/dni/2026/s4712.html",
-      "https://www.pref.kagoshima.jp/af08/kankou/inbaundo3.html",
       "https://www.kagoshima-yokanavi.jp/storage/files/shares/pamphlet/universal-design/2026kagoshimacity-universal-tourism-guidebook.pdf",
       "https://www.pref.kagoshima.jp/ab23/reimeikan/link/documents/6728_20250514115616-1.pdf",
       "https://www.jorudan.co.jp/norikae/route/%E4%BB%99%E5%B7%8C%E5%9C%92_%E9%B9%BF%E5%85%90%E5%B3%B6.html",
@@ -76,11 +74,14 @@
       "https://subway.city.fukuoka.lg.jp/fare/pdf/renrakuA4Side.pdf",
       "https://www.nishitetsu.jp/bus/rosen/akeito/",
       "https://www.westjr.co.jp/global/en/timetable/pdf/station_hakata.pdf",
-      "https://www.klook.com/en-MY/blog/how-to-buy-japan-train-tickets-online/",
-      "https://www.klook.com/zh-CN/deals/?from_type=home&section_name=",
       "https://www.jrkyushu.co.jp/english/guide/train_seat.html",
       "https://www.jrkyushu.co.jp/english/guide/oversized_baggage.html",
-      "https://smart-ex.jp/en/entraining/qr/"
+      "https://www.jrkyushu.co.jp/english/guide/station/station_fukuokaairport.html",
+      "https://www.fukuoka-airport.jp/service/jr-intl.html",
+      "https://www.jrkyushu.co.jp/english/guide/station/station_hakata.html",
+      "https://www.jrkyushu.co.jp/english/railpass/railpass.html",
+      "https://www.jrkyushu.co.jp/english/railpass/howtopurchase_index.html",
+      "https://www.jrkyushu.co.jp/english/pdf/howto_use_mv.pdf"
     ],
     "photoCredits": [
       "https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg",
@@ -90,6 +91,8 @@
       "https://creativecommons.org/licenses/by-sa/2.0/"
     ],
     "mapUrls": {
+      "JR九州レールパス引換カウンター": "https://www.fukuoka-airport.jp/map/index.html?floor_id=int_1f&location_id=jr_intl",
+      "JR九州 みどりの窓口 博多駅": "https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2024/09/30/hakataeki_kounaizu20241001.pdf",
       "仙巌園": "https://www.google.com/maps/search/?api=1&query=%E4%BB%99%E5%B7%8C%E5%9C%92%20%E9%B9%BF%E5%85%90%E5%B3%B6",
       "鶴丸城 御楼門": "https://www.google.com/maps/search/?api=1&query=%E9%B6%B4%E4%B8%B8%E5%9F%8E%20%E5%BE%A1%E6%A5%BC%E9%96%80",
       "城山展望台": "https://www.google.com/maps/search/?api=1&query=%E5%9F%8E%E5%B1%B1%E5%B1%95%E6%9C%9B%E5%8F%B0%20%E9%B9%BF%E5%85%90%E5%B3%B6",

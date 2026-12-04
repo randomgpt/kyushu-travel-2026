@@ -1,5 +1,5 @@
 export const STORAGE_KEY = 'kyushu-2026-12-06:v1';
-export const CHECKLIST_IDS = ['hotel', 'tickets', 'train', 'baggage', 'documents', 'maps'];
+export const CHECKLIST_IDS = ['hotel', 'railpass', 'reservation', 'baggage', 'documents', 'maps'];
 
 const initialState = () => ({ version: 1, mode: 'normal', checked: [] });
 

@@ -7,12 +7,11 @@ const baseline = JSON.parse(await readFile(new URL('./fixtures/guide-content.jso
 const panelLabels = { itinerary: '行程', transport: '交通', places: '地点', checklist: '清单' };
 const panels = Object.keys(panelLabels);
 const checkIds = {
-  'index.html': ['hotel', 'tickets', 'train', 'baggage', 'documents', 'maps'],
+  'index.html': ['hotel', 'railpass', 'reservation', 'baggage', 'documents', 'maps'],
   'day-two.html': ['baggage', 'pass', 'island-bus', 'ferry', 'maruo-hotel', 'dinner', 'towel', 'offline']
 };
 const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.html': 306697 };
 const scenes = ['welcome', 'direction', 'warning', 'complete'];
-const mapPrefix = 'https://www.google.com/maps/';
 
 for (const [filename, previous, next] of [
   ['index.html', null, './day-two.html'],
@@ -172,7 +171,7 @@ for (const [filename, expected] of Object.entries(baseline)) {
     for (const [name, url] of Object.entries(expected.mapUrls)) {
       const place = places.find(card => card.querySelector('[data-copy]')?.dataset.copy === name);
       assert.ok(place?.textContent.includes(name), `缺失可手动复制的地点 ${name}`);
-      const map = place.querySelector(`a[href^="${mapPrefix}"]`);
+      const map = [...place.querySelectorAll('a[href]')].find(link => link.href === new URL(url).href);
       assert.equal(map?.href, new URL(url).href, name);
       assert.equal(map.target, '_blank');
       assert.ok(map.relList.contains('noopener'), name);
@@ -233,14 +232,14 @@ for (const [filename, expected] of Object.entries(baseline)) {
   });
 }
 
-test('第一天无JS仍可读正常下午和晚到备选，标题说明两者关系', async t => {
+test('第一天无JS仍可读较早抵达和晚到备选，标题说明两者关系', async t => {
   const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
   const doc = openPage(t, html, 'index.html');
   const normal = doc.querySelector('[data-route="normal"]');
   const late = doc.querySelector('[data-route="late"]');
   assert.equal(normal.closest('[hidden], details:not([open])'), null);
   assert.equal(late.closest('[hidden], details:not([open])'), null);
-  assert.ok(routeHasHeading(normal, /正常/), '正常路线缺少对应标题');
+  assert.ok(routeHasHeading(normal, /较早抵达.*仙岩园/), '庭园路线标题应说明较早抵达的前提');
   assert.ok(routeHasHeading(late, /晚到.*(?:备选|替代)/), '晚到路线标题应明确标记备选关系');
 });
 

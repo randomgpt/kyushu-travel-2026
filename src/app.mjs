@@ -13,8 +13,8 @@ const routeSections = [...document.querySelectorAll('[data-route]')];
 const checkboxes = [...document.querySelectorAll('[data-check]')];
 const storageNote = document.querySelector('[data-storage-note]');
 const notes = {
-  normal: '争取 15:30 前进入仙岩园，留出至少 1.5 小时慢慢逛。',
-  late: '若 15:30 前无法进入仙岩园，就改去城山展望台。日落约 17:15，争取 16:00—16:30 到达。'
+  normal: '14:00左右或更早到鹿儿岛中央，先放箱子，再确认能否15:30前进仙岩园，留出至少1.5小时。',
+  late: '14:30左右或更晚到鹿儿岛中央，优先选城山或天文馆。若15:30前无法进仙岩园，也走这条；天黑、下雨或累了就直接吃饭。'
 };
 const DINNER_TRANSFERS = {
   normal: ['御楼门 → 天文馆', '步行约10—15分钟；若直接从仙岩园出发，CityView车程约23分钟，候车另计'],

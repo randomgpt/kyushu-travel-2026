@@ -1,5 +1,55 @@
 import { test, expect } from '@playwright/test';
 
+test('机场行程可跳到Pass兑换，返回后指定席步骤和新版清单离线可用', async ({ page }) => {
+  await page.context().setOffline(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(new URL('../../dist/index.html', import.meta.url).href);
+  await page.locator('#stop-airport summary').click();
+  await page.locator('#stop-airport a[href="#railpass-exchange"]').click();
+  await expect(page.locator('#railpass-exchange')).toBeVisible();
+  await expect(page.locator('#railpass-exchange')).toContainText('Access Hall');
+  await page.locator('#railpass-exchange a[href="#place-pass-airport"]').click();
+  await expect(page.locator('#place-pass-airport')).toBeVisible();
+  await expect(page.locator('#place-pass-airport .button-link')).toHaveAttribute('href', 'https://www.fukuoka-airport.jp/map/index.html?floor_id=int_1f&location_id=jr_intl');
+  await page.locator('#place-pass-airport a[href="#railpass-exchange"]').click();
+  await expect(page.locator('#hakata-pass-counter')).toContainText('中央改札口');
+  await page.locator('#hakata-pass-counter a[href="#place-pass-hakata"]').click();
+  await expect(page.locator('#place-pass-hakata')).toBeVisible();
+  await page.locator('#place-pass-hakata a[href="#hakata-to-kagoshima"]').click();
+  await expect(page.locator('#hakata-to-kagoshima')).toContainText('实体Pass');
+  await page.locator('.bottom-nav a[href="#checklist"]').click();
+  await page.locator('[data-check="railpass"]').check();
+  await page.locator('[data-check="reservation"]').check();
+  await page.reload();
+  await expect(page.locator('[data-check="railpass"]')).toBeChecked();
+  await expect(page.locator('[data-check="reservation"]')).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+for (const width of [320, 390]) {
+  test(`${width}px 市内交通可从行程跳转并保留晚到选择`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('.bottom-nav a[href="#checklist"]').click();
+    await page.locator('[data-check="baggage"]').check();
+    await page.locator('.bottom-nav a[href="#itinerary"]').click();
+    await page.locator('[data-mode="late"]').click();
+    await page.locator('#stop-hotel summary').click();
+    await page.locator('#stop-hotel a[href="#chuo-to-tenmonkan"]').click();
+    await expect(page.locator('#chuo-to-tenmonkan')).toBeVisible();
+    await page.locator('.transport-jumps a[href="#tenmonkan-to-senganen"]').click();
+    await expect(page.locator('#tenmonkan-to-senganen .travel-steps')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.reload();
+    await page.locator('.bottom-nav a[href="#itinerary"]').click();
+    await expect(page.locator('[data-mode="late"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-check="baggage"]')).toBeChecked();
+    await expect(page.locator('[data-mode-note]')).toContainText('14:30');
+  });
+}
+
 for (const width of [320, 390]) {
   test(`${width}px 交通导航可在页面内读完两段中文操作并展开巴士备选`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
@@ -12,7 +62,7 @@ for (const width of [320, 390]) {
     await expect(page.locator('#airport-bus .travel-steps')).toBeVisible();
     await page.locator('.transport-jumps a[href="#hakata-to-kagoshima"]').click();
     await expect(page.locator('#hakata-to-kagoshima .travel-steps')).toBeVisible();
-    await expect(page.locator('#hakata-to-kagoshima')).toContainText('QR-Ticket');
+    await expect(page.locator('#hakata-to-kagoshima')).toContainText('实体Pass');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
@@ -26,7 +76,7 @@ test('下载的单文件断网时仍能展开交通步骤，官方外链不承�
   await page.locator('#airport-bus summary').click();
   await expect(page.locator('#airport-bus .travel-steps')).toBeVisible();
   await expect(page.locator('#hakata-to-kagoshima')).toContainText('站台');
-  await expect(page.locator('#before-travel')).toContainText('优惠码');
+  await expect(page.locator('#before-travel')).toContainText('兑换凭证');
 });
 
 test('320px 将行程标签和车次文字放大至200%后仍不相交或越界', async ({ page }) => {

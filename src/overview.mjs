@@ -1,5 +1,5 @@
 export const TRIP_DAYS = [
-  { day: 1, date: '2026-12-06', weekday: '日', status: 'ready', href: './index.html', title: '福冈 → 鹿儿岛', summary: '上午抵达福冈，搭新干线南下。下午仙岩园，晚上天文馆。', icon: 'shimazu' },
+  { day: 1, date: '2026-12-06', weekday: '日', status: 'ready', href: './index.html', title: '福冈 → 鹿儿岛', summary: '上午抵达福冈，搭新干线南下。先放行李，下午按抵达时间选仙岩园或城山，晚上天文馆。', icon: 'shimazu' },
   { day: 2, date: '2026-12-07', weekday: '一', status: 'ready', href: './day-two.html', title: '樱岛 → 丸尾温泉', summary: '坐船看火山、走海岸。下午搭JR和巴士，晚上泡温泉。', icon: 'sakurajima' },
   { day: 3, date: '2026-12-08', weekday: '二', status: 'ready', href: './day-three.html', title: '雾岛神宫 → 宫崎', summary: '寄箱后先步行去高千穗牧场，巴士返回再参拜神宫。搭Access到JR站，雾岛14号直达宫崎。', icon: 'kirishima' },
   ...['三', '四', '五', '六'].map((weekday, index) => ({

@@ -6,6 +6,84 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
 
+test('两处Pass柜台在地点栏独立展示，并提供室内定位及兑换步骤往返入口', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  for (const [id, guideId, location, map] of [
+    ['place-pass-airport', 'railpass-exchange', 'Access Hall', 'https://www.fukuoka-airport.jp/map/index.html?floor_id=int_1f&location_id=jr_intl'],
+    ['place-pass-hakata', 'hakata-pass-counter', '中央改札口', 'https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2024/09/30/hakataeki_kounaizu20241001.pdf']
+  ]) {
+    const card = doc.getElementById(id);
+    assert.ok(card, id);
+    assert.equal(card.closest('[data-guide-panel]').dataset.guidePanel, 'places');
+    assert.equal(card.closest('[hidden], details:not([open])'), null);
+    assert.ok(card.textContent.includes(location));
+    assert.equal(card.querySelector('a[target="_blank"]').href, map);
+    assert.ok(card.querySelector(`a[href="#${guideId}"]`));
+    assert.ok(doc.getElementById(guideId).querySelector(`a[href="#${id}"]`));
+    assert.ok(doc.querySelector(`.map-index a[href="#${id}"]`));
+  }
+  dom.window.close();
+});
+
+test('机场兑换Pass可从行程和交通目录直达，无JS也能阅读博多后备与有效期', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const counter = doc.getElementById('railpass-exchange');
+  assert.ok(counter);
+  assert.equal(counter.closest('[hidden], details:not([open])'), null);
+  assert.ok(doc.querySelector('#stop-airport a[href="#railpass-exchange"]'));
+  assert.ok(doc.querySelector('.transport-jumps a[href="#railpass-exchange"]'));
+  for (const word of ['Access Hall', '9:00—17:00', '护照原件', '12月6—12日', '13、14日', '7:00—22:00', 'JR九州']) assert.ok(counter.textContent.includes(word), word);
+  assert.doesNotMatch(doc.body.textContent, /赠票|优惠码|QR-Ticket/);
+  dom.window.close();
+});
+
+test('旧赠票勾选不会把Pass兑换和指定席标为完成，其他准备保留', () => {
+  const { dom, doc } = openPage({ saved: '{"version":1,"mode":"late","checked":["tickets","train","baggage","maps"]}' });
+  assert.ok(doc.querySelector('[data-check="railpass"]'), '应显示Pass兑换项目');
+  assert.equal(doc.querySelector('[data-check="railpass"]').checked, false);
+  assert.equal(doc.querySelector('[data-check="reservation"]').checked, false);
+  assert.equal(doc.querySelector('[data-check="baggage"]').checked, true);
+  assert.equal(doc.querySelector('[data-check="maps"]').checked, true);
+  assert.equal(doc.querySelector('[data-progress]').textContent, '2 / 6');
+  assert.equal(doc.querySelector('[data-mode="late"]').getAttribute('aria-pressed'), 'true');
+  dom.window.close();
+});
+
+test('鹿儿岛市内两段交通无需JS即可阅读，并能从行程直达中文指南', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  for (const [id, stop, words] of [
+    ['chuo-to-tenmonkan', 'hotel', ['东口', '鹿児島中央駅前', '2系統', '鹿児島駅前', '天文館通', '30—45分钟']],
+    ['tenmonkan-to-senganen', 'senganen', ['天文館通', '鹿児島駅前', 'JR鹿児島駅', '仙巌園駅', '15—20分钟', '1—2班', '15:30']]
+  ]) {
+    const guide = doc.getElementById(id);
+    assert.ok(guide, id);
+    assert.equal(guide.closest('[hidden], details:not([open])'), null);
+    assert.ok(guide.querySelectorAll('.travel-steps > li').length >= 4);
+    for (const word of words) assert.ok(guide.textContent.includes(word), word);
+    assert.ok(doc.querySelector(`[data-stop="${stop}"] a[href="#${id}"]`));
+    assert.ok(doc.querySelector(`.transport-jumps a[href="#${id}"]`));
+  }
+  dom.window.close();
+});
+
+test('住宿相关导航止于公共站点，地图不增加私人住宿目的地', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const guide = doc.querySelector('#chuo-to-tenmonkan');
+  assert.ok(guide);
+  assert.match(guide.textContent, /自己的订单/);
+  const publicDestinations = new Set(['仙巌園 鹿児島', '鶴丸城 御楼門', '城山展望台 鹿児島', '天文館通 鹿児島']);
+  for (const link of doc.querySelectorAll('a[href*="google.com/maps"]')) {
+    const url = new URL(link.href);
+    assert.ok(publicDestinations.has(url.searchParams.get('query')), '地图仅使用已审查的公共地点');
+  }
+  assert.equal(doc.querySelectorAll('#stop-hotel a[href^="http"], #chuo-to-tenmonkan a[href^="http"]').length, 0);
+  dom.window.close();
+});
+
 test('12:00到博多仍需取票时明确改看后续车，站内准备时间前后一致', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
@@ -33,15 +111,15 @@ test('机场交通在无JS时也提供中文操作、付款和换乘步骤', () 
   dom.window.close();
 });
 
-test('尚未预订的赠票准备与新干线取票乘车分开，QR票不能和兑换码混用', () => {
+test('Pass准备与新干线乘车分开，兑换凭证不能代替实体Pass过闸', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   const booking = doc.querySelector('#before-travel');
   const train = doc.querySelector('#hakata-to-kagoshima');
   assert.ok(booking && train, '预订准备与当天操作应各有入口');
-  for (const word of ['2名成人', '优惠码', '两张', '未核实']) assert.ok(booking.textContent.includes(word), word);
+  for (const word of ['2名成人', '护照原件', '兑换凭证', '12月6日']) assert.ok(booking.textContent.includes(word), word);
   assert.ok(train.querySelectorAll('.travel-steps > li').length >= 6);
-  for (const word of ['QR-Ticket', '兑换凭证', 'JR九州', 'JR西日本', '站台', '号車', '鹿儿岛中央', '出站']) assert.ok(train.textContent.includes(word), word);
+  for (const word of ['实体Pass', '兑换凭证', 'JR九州', '指定席券', '站台', '号車', '鹿儿岛中央', '出站']) assert.ok(train.textContent.includes(word), word);
   for (const link of doc.querySelectorAll('.transport-jumps a')) assert.ok(doc.querySelector(link.getAttribute('href')), link.href);
   dom.window.close();
 });
@@ -52,8 +130,8 @@ test('车次卡按出发、耗时、到达组织，保留三班参考信息', ()
   assert.equal(rows.length, 3);
   const reference = [
     ['SAKURA 749', '12:01', '13:43', '1 小时 42 分', '早一班'],
-    ['MIZUHO 607', '12:24', '13:50', '1 小时 26 分', '参考目标'],
-    ['SAKURA 751', '13:01', '14:34', '1 小时 33 分', '备用']
+    ['MIZUHO 607', '12:24', '13:50', '1 小时 26 分', '较早办完时'],
+    ['SAKURA 751', '13:01', '14:34', '1 小时 33 分', '宽裕参考']
   ];
   rows.forEach((row, index) => {
     const times = [...row.querySelectorAll('time')];
@@ -111,8 +189,8 @@ test('路线与六项清单刷新后恢复，进度会随取消更新', () => {
   assert.equal(first.doc.querySelector('[data-progress]').textContent, '6 / 6');
   const second = openPage({ saved: first.window.localStorage.getItem(key) });
   assert.equal(second.doc.querySelector('[data-route="late"]').hidden, false);
-  assert.equal(second.doc.querySelector('[data-check="tickets"]').checked, true);
-  second.doc.querySelector('[data-check="tickets"]').click();
+  assert.equal(second.doc.querySelector('[data-check="railpass"]').checked, true);
+  second.doc.querySelector('[data-check="railpass"]').click();
   assert.equal(second.doc.querySelector('[data-progress]').textContent, '5 / 6');
   first.window.close(); second.window.close();
 });
@@ -132,7 +210,7 @@ test('存储损坏会恢复，存储受限仍能切换勾选并如实提示', ()
 
 test('复制失败提供可手动复制的日文名称，成功给出反馈', async () => {
   const { dom, doc, window } = openPage();
-  const button = doc.querySelector('[data-copy]');
+  const button = doc.querySelector('#place-garden [data-copy]');
   button.click();
   await new Promise(resolve => setTimeout(resolve, 0));
   const card = button.closest('[data-place]');
@@ -190,7 +268,7 @@ test('单文件在 file 和 Pages 子路径可启动，不依赖外部样式脚�
     assert.equal(new URL(link.href).protocol, 'https:');
     assert.match(link.rel, /noopener/);
   }
-  assert.match(doc.body.textContent, /赠票兑换成功/);
+  assert.match(doc.body.textContent, /Pass有效期内已包含/);
   assert.match(doc.body.textContent, /日本时间/);
   assert.match(doc.querySelector('#budget').textContent, /3,200/);
   dom.window.close();
