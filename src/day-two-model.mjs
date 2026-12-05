@@ -1,10 +1,9 @@
 export const DAY_TWO_STORAGE_KEY = 'kyushu-2026-12-07:v1';
-export const DAY_TWO_CHECKS = ['baggage', 'pass', 'island-bus', 'ferry', 'maruo-hotel', 'dinner', 'towel', 'offline'];
+export const DAY_TWO_CHECKS = ['baggage', 'pass', 'island-bus', 'ferry', 'shuttle', 'dinner', 'towel', 'offline'];
 
-const BUS_DEPARTURE_MINUTES = 15 * 60 + 55;
+const BUS_DEPARTURE_MINUTES = 16 * 60 + 30;
 const TRAIN_OPTIONS = {
-  recommended: { name: '特急 きりしま12号', departure: '13:57', arrival: '14:30', duration: '33分钟' },
-  backup: { name: '普通列车 · 国分行', departure: '14:31', arrival: '15:20', duration: '49分钟' }
+  recommended: { name: '普通列车 6946M · 都城行', departure: '15:19', arrival: '16:19', duration: '60分钟' }
 };
 const initialState = () => ({ version: 1, train: 'recommended', checked: [] });
 
@@ -12,13 +11,13 @@ function normalizeState(value) {
   if (!value || value.version !== 1) return null;
   return {
     version: 1,
-    train: value.train === 'backup' ? 'backup' : 'recommended',
+    train: 'recommended',
     checked: Array.isArray(value.checked)
       ? [...new Set(value.checked.filter(id => DAY_TWO_CHECKS.includes(id)))] : []
   };
 }
 
-/** @param {string} selection 返回独立副本及到固定15:55巴士的换乘余量。 */
+/** @param {string} selection 返回独立副本及到固定16:30酒店接送车的换乘余量。 */
 export function getTrainOption(selection) {
   const key = Object.prototype.hasOwnProperty.call(TRAIN_OPTIONS, selection) ? selection : 'recommended';
   const train = TRAIN_OPTIONS[key];
@@ -37,7 +36,6 @@ export function restoreDayTwoState(raw) {
 
 /** @param {{version:number,train:string,checked:string[]}} state @param {{type:string,value:string}} action */
 export function updateDayTwoState(state, action) {
-  if (action.type === 'train' && Object.prototype.hasOwnProperty.call(TRAIN_OPTIONS, action.value)) return { ...state, train: action.value };
   if (action.type !== 'check' || !DAY_TWO_CHECKS.includes(action.value)) return state;
   return {
     ...state,

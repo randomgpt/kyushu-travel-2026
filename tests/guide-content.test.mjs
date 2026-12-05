@@ -8,7 +8,7 @@ const panelLabels = { itinerary: '行程', transport: '交通', places: '地点'
 const panels = Object.keys(panelLabels);
 const checkIds = {
   'index.html': ['hotel', 'railpass', 'reservation', 'baggage', 'documents', 'maps'],
-  'day-two.html': ['baggage', 'pass', 'island-bus', 'ferry', 'maruo-hotel', 'dinner', 'towel', 'offline']
+  'day-two.html': ['baggage', 'pass', 'island-bus', 'ferry', 'shuttle', 'dinner', 'towel', 'offline']
 };
 const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.html': 306697 };
 const scenes = ['welcome', 'direction', 'warning', 'complete'];
@@ -41,7 +41,7 @@ for (const [filename, previous, next] of [
 
 for (const [filename, day, date, stops] of [
   ['index.html', '01', '12月6日', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
-  ['day-two.html', '02', '12月7日', ['樱岛', '国分', '丸尾温泉']],
+  ['day-two.html', '02', '12月7日', ['樱岛', '雾岛神宫站', '丸尾温泉']],
   ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']]
 ]) {
   test(`${filename} DAY编号与月日作为旅行笺内唯一主标题，路线及离线图标完整`, async t => {

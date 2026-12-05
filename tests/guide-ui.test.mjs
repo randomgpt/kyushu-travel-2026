@@ -5,7 +5,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { mountGuide } from '../src/guide-ui.mjs';
 
 const DAY_ONE_IDS = ['hotel', 'tickets', 'train', 'baggage', 'documents', 'maps'];
-const DAY_TWO_IDS = ['baggage', 'pass', 'island-bus', 'ferry', 'maruo-hotel', 'dinner', 'towel', 'offline'];
+const DAY_TWO_IDS = ['baggage', 'pass', 'island-bus', 'ferry', 'shuttle', 'dinner', 'towel', 'offline'];
 const DAY_ONE_KEY = 'kyushu-2026-12-06:v1';
 const DAY_TWO_KEY = 'kyushu-2026-12-07:v1';
 const UI_KEY = 'kyushu-guide-ui:v1';

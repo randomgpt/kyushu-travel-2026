@@ -68,7 +68,7 @@ for (const width of [320, 390, 430, 1280]) {
 
 test('第三天可从总览与第二天进入，返回后保留第二天车次和清单', async ({ page }) => {
   await page.goto('/day-two.html#transport');
-  await page.locator('[data-train-option="backup"]').click();
+  await expect(page.locator('[data-train-departure]')).toHaveText('15:19');
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await page.locator('[data-check="towel"]').check();
   await page.locator('.site-header').getByRole('link', { name: '打开第三天攻略：雾岛至宫崎' }).click();
@@ -77,7 +77,7 @@ test('第三天可从总览与第二天进入，返回后保留第二天车次�
   await page.locator('[data-check="pass"]').check();
   await page.getByRole('link', { name: '返回第二天攻略', exact: true }).click();
   await page.locator('.bottom-nav a[href="#transport"]').click();
-  await expect(page.locator('[data-train-buffer]')).toHaveText('35分钟');
+  await expect(page.locator('[data-train-buffer]')).toHaveText('11分钟');
   await page.locator('.bottom-nav a[href="#checklist"]').click();
   await expect(page.locator('[data-check="towel"]')).toBeChecked();
   await page.locator('.site-header a[href="./overview.html"]').click();

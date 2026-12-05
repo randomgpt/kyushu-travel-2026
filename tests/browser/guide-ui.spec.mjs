@@ -4,7 +4,7 @@ const viewportWidths = [320, 390, 430, 620, 1280];
 const panels = ['itinerary', 'transport', 'places', 'checklist'];
 const days = [
   { path: '/index.html', check: 'hotel', total: 6, mode: '[data-mode="late"]', fold: '#stop-senganen details' },
-  { path: '/day-two.html', check: 'towel', total: 8, mode: '[data-train-option="backup"]', fold: '#stop-jr details' }
+  { path: '/day-two.html', check: 'towel', total: 8, mode: '#jr-guide a[href="#maruo-bus"]', fold: '#stop-jr details' }
 ];
 
 function panelLink(page, panel) {
