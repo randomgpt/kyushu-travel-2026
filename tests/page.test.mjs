@@ -84,12 +84,14 @@ test('旧赠票勾选不会把Pass兑换和指定席标为完成，其他准备�
   dom.window.close();
 });
 
-test('鹿儿岛市内两段交通无需JS即可阅读，并能从行程直达中文指南', () => {
+test('中央站存箱、JR往返和取箱后电车入住无需JS即可阅读', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   for (const [id, stop, words] of [
-    ['chuo-to-tenmonkan', 'hotel', ['东口', '鹿児島中央駅前', '2系統', '鹿児島駅前', '天文館通', '30—45分钟']],
-    ['tenmonkan-to-senganen', 'senganen', ['天文館通', '鹿児島駅前', 'JR鹿児島駅', '仙巌園駅', '15—20分钟', '1—2班', '15:30']]
+    ['station-luggage', 'luggage', ['2层', '闸机外', '700', '800', '柜号', '15:00']],
+    ['chuo-to-senganen', 'senganen', ['6946M', '15:14', '15:21', '4号', '实体Pass', '仙巌園駅', '15:30']],
+    ['senganen-to-chuo', 'chuo-return', ['17:00', '17:30', '17:38', '6955M', '取箱', '鹿児島中央']],
+    ['chuo-to-tenmonkan', 'hotel', ['取箱', '东口', '鹿児島中央駅前', '2系統', '鹿児島駅前', '天文館通', '30—45分钟']]
   ]) {
     const guide = doc.getElementById(id);
     assert.ok(guide, id);
@@ -102,13 +104,34 @@ test('鹿儿岛市内两段交通无需JS即可阅读，并能从行程直达中
   dom.window.close();
 });
 
+test('三处新增公共交通地点支持找柜、坐JR和取箱后换电车', () => {
+  const { dom, doc } = openPage();
+  for (const [id, guideId] of [
+    ['place-chuo-storage', 'station-luggage'],
+    ['place-senganen-station', 'chuo-to-senganen'],
+    ['place-chuo-tram', 'chuo-to-tenmonkan']
+  ]) {
+    doc.querySelector(`.map-index a[href="#${id}"]`).click();
+    const card = doc.getElementById(id);
+    assert.equal(card.closest('[data-guide-panel]').hidden, false);
+    card.querySelector(`a[href="#${guideId}"]`).click();
+    const guide = doc.getElementById(guideId);
+    assert.equal(guide.closest('[data-guide-panel]').hidden, false);
+    guide.querySelector(`a[href="#${id}"]`).click();
+    assert.equal(card.closest('[data-guide-panel]').hidden, false);
+  }
+  assert.match(doc.getElementById('place-chuo-storage').textContent, /2层.*闸机外/);
+  assert.match(doc.getElementById('place-senganen-station').textContent, /17:30.*17:38/);
+  dom.window.close();
+});
+
 test('住宿相关导航止于公共站点，地图不增加私人住宿目的地', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   const guide = doc.querySelector('#chuo-to-tenmonkan');
   assert.ok(guide);
   assert.match(guide.textContent, /自己的订单/);
-  const publicDestinations = new Set(['仙巌園 鹿児島', '鶴丸城 御楼門', '城山展望台 鹿児島', '天文館通 鹿児島']);
+  const publicDestinations = new Set(['仙巌園 鹿児島', '鶴丸城 御楼門', '城山展望台 鹿児島', '天文館通 鹿児島', '仙巌園駅 鹿児島', '鹿児島中央駅前 電停', '西郷隆盛銅像 鹿児島市城山町', 'みなと大通り公園 鹿児島市']);
   for (const link of doc.querySelectorAll('a[href*="google.com/maps"]')) {
     const url = new URL(link.href);
     assert.ok(publicDestinations.has(url.searchParams.get('query')), '地图仅使用已审查的公共地点');
@@ -207,7 +230,7 @@ test('晚到切换替换下午路线，保留上午与清单，切回不重复',
   assert.equal(doc.querySelector('[data-mode="late"]').getAttribute('aria-pressed'), 'true');
   assert.equal(doc.querySelector('[data-route="normal"]').hidden, true);
   assert.equal(doc.querySelector('[data-route="late"]').hidden, false);
-  assert.match(doc.querySelector('[data-mode-note]').textContent, /15:30/);
+  assert.match(doc.querySelector('[data-mode-note]').textContent, /15:14/);
   assert.equal(doc.querySelector('[data-check="hotel"]').checked, true);
   doc.querySelector('[data-mode="normal"]').click();
   assert.equal(doc.querySelector('[data-route="normal"]').hidden, false);
@@ -312,12 +335,12 @@ test('站点编号、路线索引与晚到切换保持一致，交通注释紧�
   const numbers = () => [...doc.querySelectorAll('.stop')]
     .filter(stop => !stop.closest('[hidden]'))
     .map(stop => stop.querySelector('.stop-number').textContent);
-  assert.deepEqual(numbers(), ['01', '02', '03', '04', '05', '06', '07']);
-  assert.equal(doc.querySelectorAll('[data-route-summary] a').length, 7);
+  assert.deepEqual(numbers(), ['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+  assert.equal(doc.querySelectorAll('[data-route-summary] a').length, 9);
   assert.match(doc.querySelector('[data-stop="hakata"] .transfer-note').textContent, /机场.*博多/);
   doc.querySelector('[data-mode="late"]').click();
-  assert.deepEqual(numbers(), ['01', '02', '03', '04', '05', '06']);
-  assert.equal(doc.querySelectorAll('[data-route-summary] a').length, 6);
+  assert.deepEqual(numbers(), ['01', '02', '03', '04', '05', '06', '07']);
+  assert.equal(doc.querySelectorAll('[data-route-summary] a').length, 7);
   assert.match(doc.querySelector('[data-route-summary]').textContent, /城山/);
   assert.doesNotMatch(doc.querySelector('[data-route-summary]').textContent, /仙岩园/);
   dom.window.close();
@@ -335,17 +358,91 @@ test('无 JavaScript 时两条路线均可阅读，交互切换不会露出失�
   dom.window.close();
 });
 
-test('晚餐前的交通方式与参考耗时随路线切换，已知路段有可执行说明', () => {
+test('正常路线回站取箱后入住，切换晚到不会把寄存节点带进酒店先行路线', () => {
   const { dom, doc } = openPage();
   const dinner = () => doc.querySelector('[data-dinner-transfer]').textContent;
-  assert.match(dinner(), /御楼门.*天文馆/);
-  assert.match(dinner(), /步行约10—15分钟/);
-  assert.match(doc.querySelector('[data-stop="goromon"] .transfer-note').textContent, /JR.*步行/);
+  const visibleIds = () => [...doc.querySelectorAll('.stop')].filter(stop => !stop.closest('[hidden]')).map(stop => stop.dataset.stop);
+  assert.deepEqual(visibleIds(), ['airport', 'hakata', 'shinkansen', 'luggage', 'senganen', 'chuo-return', 'hotel', 'tenmonkan', 'nightwalk']);
+  assert.match(dinner(), /入住后.*天文馆/);
+  assert.match(doc.querySelector('[data-stop="chuo-return"] .transfer-note').textContent, /17:30.*17:38/);
   doc.querySelector('[data-mode="late"]').click();
+  assert.deepEqual(visibleIds(), ['airport', 'hakata', 'shinkansen', 'hotel', 'shiroyama', 'tenmonkan', 'nightwalk']);
   assert.match(dinner(), /城山.*天文馆/);
   assert.match(dinner(), /CityView.*约48分钟/);
   assert.doesNotMatch(dinner(), /打车|出租车|包车|给司机看/);
   assert.doesNotMatch(dinner(), /御楼门/);
   assert.match(doc.querySelector('[data-stop="shiroyama"] .transfer-note').textContent, /天文馆.*约15分钟/);
+  doc.querySelector('[data-mode="normal"]').click();
+  assert.equal(doc.querySelectorAll('#stop-hotel').length, 1);
+  assert.ok(visibleIds().indexOf('chuo-return') < visibleIds().indexOf('hotel'));
+  dom.window.close();
+});
+
+test('存箱后错过列车切到晚到，仍提醒先取箱并可找回原寄存位置', () => {
+  const { dom, doc } = openPage();
+  doc.querySelector('[data-mode="late"]').click();
+  assert.match(doc.querySelector('[data-mode-note]').textContent, /已(?:经)?存箱.*先.*取箱/);
+  const link = doc.querySelector('#stop-hotel a[href="#place-chuo-storage"]');
+  assert.ok(link, '晚到时隐藏了回站节点，酒店节点仍需提供原柜位置入口');
+  link.click();
+  assert.equal(doc.getElementById('place-chuo-storage').closest('[data-guide-panel]').hidden, false);
+  assert.equal(doc.querySelector('[data-mode="late"]').getAttribute('aria-pressed'), 'true');
+  dom.window.close();
+});
+
+test('无JS时共用入住与晚餐卡明确区分正常和晚到时间', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  assert.match(doc.querySelector('[data-hotel-time-note]').textContent, /正常.*晚到.*抵达后/);
+  assert.match(doc.querySelector('[data-dinner-time-note]').textContent, /正常.*晚到.*18:00/);
+  dom.window.close();
+});
+
+test('晚到模式的晚餐时间和展开说明不会分别要求18点与19点', () => {
+  const { dom, doc } = openPage();
+  doc.querySelector('[data-mode="late"]').click();
+  assert.equal(doc.querySelector('[data-dinner-time]').textContent, '18:00');
+  assert.doesNotMatch(doc.querySelector('#stop-tenmonkan .stop-body').textContent, /19:00/);
+  dom.window.close();
+});
+
+test('两种下午路线切换后，晚餐后的同一张散步卡仍可导航到三处地点', () => {
+  const { dom, doc } = openPage();
+  for (const mode of ['normal', 'late', 'normal']) {
+    doc.querySelector(`[data-mode="${mode}"]`).click();
+    const link = doc.querySelector('[data-route-summary] li:last-child a');
+    assert.equal(link.hash, '#stop-nightwalk');
+    link.click();
+    const stop = doc.getElementById('stop-nightwalk');
+    assert.equal(doc.querySelectorAll('#stop-nightwalk').length, 1);
+    assert.equal(stop.closest('[hidden]'), null);
+    assert.equal(stop.querySelector('details').open, true);
+    stop.querySelector('a[href="#evening-walk"]').click();
+    for (const id of ['place-saigo-statue', 'place-gate', 'place-minato-lights']) {
+      const guide = doc.getElementById('evening-walk');
+      guide.querySelector(`a[href="#${id}"]`).click();
+      const card = doc.getElementById(id);
+      assert.equal(card.closest('[data-guide-panel]').hidden, false);
+      card.querySelector('a[href="#evening-walk"]').click();
+      assert.equal(guide.closest('[data-guide-panel]').hidden, false);
+    }
+  }
+  dom.window.close();
+});
+
+test('夜间步行指南无JS可读，铜像城门赏灯顺序及亮灯截止写在本页', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const guide = doc.getElementById('evening-walk');
+  assert.ok(guide);
+  assert.equal(guide.closest('[hidden], details:not([open])'), null);
+  const steps = [...guide.querySelectorAll('.travel-steps > li')];
+  assert.equal(steps.length, 5);
+  assert.match(steps[1].textContent, /西乡隆盛铜像/);
+  assert.match(steps[2].textContent, /御楼门/);
+  assert.match(steps[3].textContent, /港大通公园.*18:00—22:00/);
+  assert.match(steps[4].textContent, /天文館通.*自己/);
+  assert.match(guide.textContent, /22:00/);
+  assert.doesNotMatch(guide.textContent, /步行上城山|市电.*上山|坐JR回/);
   dom.window.close();
 });

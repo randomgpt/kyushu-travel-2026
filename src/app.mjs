@@ -13,11 +13,11 @@ const routeSections = [...document.querySelectorAll('[data-route]')];
 const checkboxes = [...document.querySelectorAll('[data-check]')];
 const storageNote = document.querySelector('[data-storage-note]');
 const notes = {
-  normal: '14:00左右或更早到鹿儿岛中央，先放箱子，再确认能否15:30前进仙岩园，留出至少1.5小时。',
-  late: '14:30左右或更晚到鹿儿岛中央，优先选城山或天文馆。若15:30前无法进仙岩园，也走这条；天黑、下雨或累了就直接吃饭。'
+  normal: '按14:34到中央站参考：15:00前存好箱子，15:14坐JR直达仙岩园站；15:30—17:00游园，17:30坐JR回中央站取箱，再去天文馆入住。',
+  late: '未能宽裕接上15:14的普通列车，就改去天文馆；如果已经存箱，先回原柜取箱再离站。若15:30前无法入园，不再赶仙岩园；天气好、有精神再选城山，天黑或累了就直接吃饭。'
 };
 const DINNER_TRANSFERS = {
-  normal: ['御楼门 → 天文馆', '步行约10—15分钟；若直接从仙岩园出发，CityView车程约23分钟，候车另计'],
+  normal: ['入住后 → 天文馆晚餐', 'JR回中央站取箱后，坐市电到天文館通；先按自己的订单入住，约19:00再吃饭。'],
   late: ['城山 → 天文馆', 'CityView环线车程约48分钟，会绕经仙岩园；候车与站台步行另计。晚餐按抵达时间顺延。']
 };
 
@@ -35,6 +35,10 @@ function renderRoute() {
   routeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === state.mode)));
   routeSections.forEach(section => { section.hidden = section.dataset.route !== state.mode; });
   document.querySelector('[data-mode-note]').textContent = notes[state.mode];
+  document.querySelector('[data-hotel-time]').textContent = state.mode === 'late' ? '抵达后' : '18:00';
+  document.querySelector('[data-hotel-time-note]').textContent = state.mode === 'late' ? '先安顿 · 随车次顺延' : '起 · 取箱后前往';
+  document.querySelector('[data-dinner-time]').textContent = state.mode === 'late' ? '18:00' : '19:00';
+  document.querySelector('[data-dinner-time-note]').textContent = '左右 · 按实际抵达顺延';
   renderDinnerTransfer();
   const routeSummary = document.querySelector('[data-route-summary]');
   const stops = getRouteStops(state.mode);
