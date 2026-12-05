@@ -16,9 +16,11 @@ test('机场直达巴士、博多下车与兑换地点可离线往返，清单�
   await page.locator('#railpass-exchange a[href="#place-hakata-arrival"]').click();
   await expect(page.locator('#place-hakata-arrival')).toContainText('筑紫口');
   await page.locator('#place-hakata-arrival a[href="#railpass-exchange"]').click();
-  await expect(page.locator('#hakata-pass-counter')).toContainText('中央改札口');
+  await expect(page.locator('#hakata-pass-counter')).toContainText('普通JR线中央检票口');
   await page.locator('#hakata-pass-counter a[href="#place-pass-hakata"]').click();
   await expect(page.locator('#place-pass-hakata')).toBeVisible();
+  await expect(page.locator('#hakata-counter-map')).toBeVisible();
+  await expect(page.locator('#place-pass-hakata .station-directions')).toContainText('左侧');
   await page.locator('#place-pass-hakata a[href="#hakata-to-kagoshima"]').click();
   await expect(page.locator('#hakata-to-kagoshima')).toContainText('实体Pass');
   await page.locator('.bottom-nav a[href="#checklist"]').click();
@@ -29,6 +31,23 @@ test('机场直达巴士、博多下车与兑换地点可离线往返，清单�
   await expect(page.locator('[data-check="reservation"]')).toBeChecked();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+for (const width of [320, 390]) {
+  test(`${width}px 博多窗口地点直接显示中文路线图与三步走法`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/index.html#place-pass-hakata');
+    await expect(page.locator('#hakata-counter-map svg')).toBeVisible();
+    await expect(page.locator('#place-pass-hakata .station-directions > li')).toHaveCount(3);
+    await expect(page.locator('#place-pass-hakata .station-directions')).toContainText('博多口');
+    const map = await page.locator('#hakata-counter-map svg').boundingBox();
+    const card = await page.locator('#place-pass-hakata').boundingBox();
+    expect(map.x).toBeGreaterThanOrEqual(card.x);
+    expect(map.x + map.width).toBeLessThanOrEqual(card.x + card.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.locator('#place-pass-hakata a[href="#railpass-exchange"]').click();
+    await expect(page.locator('#railpass-exchange .travel-steps')).toBeVisible();
+  });
+}
 
 for (const width of [320, 390]) {
   test(`${width}px 市内交通可从行程跳转并保留晚到选择`, async ({ page }) => {

@@ -56,6 +56,22 @@ test('首日只保留直达巴士与博多兑换，材料和有效期无需JS也
   dom.window.close();
 });
 
+test('博多兑换地点无需打开外站，即可读中文简图、进站方向和窗口辨认步骤', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  const card = doc.getElementById('place-pass-hakata');
+  const map = card.querySelector('#hakata-counter-map');
+  assert.ok(map, '地点卡内应直接呈现中文路线');
+  assert.equal(map.closest('details:not([open]), [hidden]'), null);
+  assert.ok(map.querySelector('svg[role="img"] title'));
+  const steps = card.querySelectorAll('.station-directions > li');
+  assert.equal(steps.length, 3);
+  for (const word of ['筑紫口', '1层', '博多口', '中央通路', '普通JR线', '左侧', 'JR KYUSHU']) assert.ok(card.textContent.includes(word), word);
+  assert.match(doc.querySelector('#railpass-exchange .travel-steps > li').textContent, /博多口.*中央通路/);
+  assert.ok(card.querySelector('a[href*="hakataeki_kounaizu"]'), '官方原图保留为依据');
+  dom.window.close();
+});
+
 test('旧赠票勾选不会把Pass兑换和指定席标为完成，其他准备保留', () => {
   const { dom, doc } = openPage({ saved: '{"version":1,"mode":"late","checked":["tickets","train","baggage","maps"]}' });
   assert.ok(doc.querySelector('[data-check="railpass"]'), '应显示Pass兑换项目');

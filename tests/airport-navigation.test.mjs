@@ -16,6 +16,12 @@ for (const id of ['place-airport-bus', 'place-hakata-arrival', 'place-pass-hakat
     assert.ok(card, '必须能找到具体上车、下车或兑换地点');
     assert.equal(card.closest('[data-guide-panel]').hidden, false);
     assert.equal(doc.querySelector('[data-guide-nav] [aria-current]').hash, '#places');
+    if (id === 'place-pass-hakata') {
+      const map = card.querySelector('#hakata-counter-map svg[role="img"]');
+      assert.ok(map, '兑换窗口必须直接展示中文路线图，不能只依赖外部日文PDF');
+      const title = doc.getElementById(map.getAttribute('aria-labelledby').split(' ')[0]);
+      assert.match(title.textContent, /筑紫口.*JR九州.*窗口/);
+    }
     const link = card.querySelector('a.text-link[href^="#"]');
     assert.ok(link, '地点卡需有返回中文操作步骤的入口');
     link.click();
