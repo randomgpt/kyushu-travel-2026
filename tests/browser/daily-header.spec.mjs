@@ -17,10 +17,10 @@ async function expectHeaderGroupRightAligned(page) {
 for (const width of [320, 390, 1280]) {
   test(`${width}px 日期沿前后日文字对齐，箭头位于文字外侧`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
-    for (const filename of ['index.html', 'day-two.html', 'day-three.html']) {
+    for (const filename of ['index.html', 'day-two.html', 'day-three.html', 'day-four.html', 'day-five.html']) {
       await page.goto(`/${filename}`);
       const offsets = await page.locator('.day-navigation a').evaluateAll(links => links.map(link => {
-        const label = link.textContent.match(/第[一二三]天/)[0];
+        const label = link.textContent.match(/第[一二三四五]天/)[0];
         const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
         let node;
         while ((node = walker.nextNode()) && !node.textContent.includes(label)) {}
@@ -61,7 +61,7 @@ for (const width of [320, 390, 1280]) {
     for (const box of [previousBox, nextBox]) expect(box.height).toBeGreaterThanOrEqual(44);
     await next.click();
     await expect(page).toHaveURL(/day-three\.html$/);
-    await expect(page.locator('.day-navigation [rel="next"]')).toHaveCount(0);
+    await expect(page.locator('.day-navigation [rel="next"]')).toHaveAttribute('href', './day-four.html');
     await expectHeaderGroupRightAligned(page);
     await page.locator('.day-navigation [rel="prev"]').click();
     await expect(page).toHaveURL(/day-two\.html$/);

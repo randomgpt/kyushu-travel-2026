@@ -22,11 +22,11 @@ test('九天卡片以月日显示日期，星期只放在底部的第几天说�
   dom.window.close();
 });
 
-test('前三天图标采用用户指定的家纹、樱岛、神宫，待规划日期不擅自配图', () => {
+test('前五天图标采用用户指定图案，待规划日期不擅自配图', () => {
   const dom = new JSDOM(model.renderOverviewDays().html);
   const doc = dom.window.document;
-  assert.deepEqual([...doc.querySelectorAll('[data-day-icon]')].map(icon => icon.dataset.dayIcon), ['shimazu', 'sakurajima', 'kirishima']);
-  assert.equal(doc.querySelectorAll('[data-day-icon] svg').length, 3);
+  assert.deepEqual([...doc.querySelectorAll('[data-day-icon]')].map(icon => icon.dataset.dayIcon), ['shimazu', 'sakurajima', 'kirishima', 'udo', 'kagura']);
+  assert.equal(doc.querySelectorAll('[data-day-icon] svg').length, 5);
   assert.equal(doc.querySelector('[data-status="planned"] [data-day-icon]'), null);
   assert.equal(doc.querySelector('[data-day-icon] img, [data-day-icon] use'), null, '图标应可独立离线显示');
   dom.window.close();
