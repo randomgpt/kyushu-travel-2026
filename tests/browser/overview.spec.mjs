@@ -9,7 +9,9 @@ for (const width of [320, 390, 1280]) {
     for (const [href, icon, label] of [
       ['./index.html', 'shimazu', '第一天-周日'],
       ['./day-two.html', 'sakurajima', '第二天-周一'],
-      ['./day-three.html', 'kirishima', '第三天-周二']
+      ['./day-three.html', 'kirishima', '第三天-周二'],
+      ['./day-four.html', 'udo', '第四天-周三'],
+      ['./day-five.html', 'kagura', '第五天-周四']
     ]) {
       await page.goto('/overview.html');
       const card = page.locator(`.guide-card[href="${href}"]`);
@@ -77,8 +79,8 @@ for (const width of [320, 390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/overview.html');
     await expect(page.locator('[data-day]')).toHaveCount(9);
-    await expect(page.locator('.guide-card')).toHaveCount(3);
-    for (const href of ['./index.html', './day-two.html', './day-three.html']) {
+    await expect(page.locator('.guide-card')).toHaveCount(5);
+    for (const href of ['./index.html', './day-two.html', './day-three.html', './day-four.html', './day-five.html']) {
       await page.locator(`.guide-card[href="${href}"]`).click();
       const back = page.locator('.site-header a[href="./overview.html"]');
       await expect(back).toBeVisible();

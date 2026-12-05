@@ -16,7 +16,9 @@ const scenes = ['welcome', 'direction', 'warning', 'complete'];
 for (const [filename, previous, next] of [
   ['index.html', null, './day-two.html'],
   ['day-two.html', './index.html', './day-three.html'],
-  ['day-three.html', './day-two.html', null]
+  ['day-three.html', './day-two.html', './day-four.html'],
+  ['day-four.html', './day-three.html', './day-five.html'],
+  ['day-five.html', './day-four.html', null]
 ]) {
   test(`${filename} 页头品牌整体返回总览，前后日入口只指向已完成攻略`, async t => {
     const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
@@ -34,7 +36,7 @@ for (const [filename, previous, next] of [
     assert.equal(navigation.querySelector('[rel="next"]')?.getAttribute('href') ?? null, next);
     assert.equal(navigation.querySelectorAll('a').length, Number(Boolean(previous)) + Number(Boolean(next)));
     for (const date of navigation.querySelectorAll('.day-link small')) {
-      assert.match(date.textContent, /^12月[678]日$/, '链接下方仅显示月日');
+      assert.match(date.textContent, /^12月(?:[6-9]|10)日$/, '链接下方仅显示月日');
     }
   });
 }
@@ -42,7 +44,9 @@ for (const [filename, previous, next] of [
 for (const [filename, day, date, stops] of [
   ['index.html', '01', '12月6日', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
   ['day-two.html', '02', '12月7日', ['樱岛', '雾岛神宫站', '丸尾温泉']],
-  ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']]
+  ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']],
+  ['day-four.html', '04', '12月9日', ['鹈户神宫', '青岛', '延冈']],
+  ['day-five.html', '05', '12月10日', ['高千穗峡', '高千穗神社', '高千穗神乐']]
 ]) {
   test(`${filename} DAY编号与月日作为旅行笺内唯一主标题，路线及离线图标完整`, async t => {
     const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
