@@ -74,9 +74,9 @@ test('实际下载三页置于同目录，离线往返、换乘与首次举旗�
       }
       await openPanel(offline, 'transport');
       if (filename === 'index.html') {
-        const bus = offline.locator('#airport-bus');
-        if (!(await bus.evaluate(element => element.open))) await bus.locator('summary').click();
+        const bus = offline.locator('#airport-to-hakata');
         await expect(bus.locator('.travel-steps')).toBeVisible();
+        await expect(bus).toContainText('¥380');
       } else {
         await expect(offline.locator('[data-train-buffer]')).toHaveText('85分钟');
         await offline.locator('[data-train-option="backup"]').click();
