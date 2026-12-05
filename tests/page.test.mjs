@@ -6,6 +6,19 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 const key = 'kyushu-2026-12-06:v1';
 
+test('无托运行李的首日不安排机场取箱，登机箱无需预约特大行李空间', () => {
+  const dom = new JSDOM(html);
+  const doc = dom.window.document;
+  assert.match(doc.querySelector('#stop-airport').textContent, /无托运行李/);
+  assert.equal(doc.querySelector('#railpass-exchange .travel-steps strong').textContent.includes('取好箱子'), false, '兑换步骤也不能要求先提取托运行李');
+  const airportSteps = ['#stop-airport', '#railpass-exchange', '#airport-to-hakata'].map(id => doc.querySelector(id).textContent).join(' ');
+  assert.equal(/取(?:好)?行李|取(?:好)?箱子/.test(airportSteps), false, '机场及接驳步骤均不安排托运行李提取');
+  assert.doesNotMatch(doc.body.textContent, /取行李|取箱与海关|大箱子/);
+  assert.match(doc.querySelector('#hakata-to-kagoshima').textContent, /160cm.*无需预约特大行李/);
+  assert.match(doc.querySelector('.day-summary').textContent, /13:01/);
+  dom.window.close();
+});
+
 test('两处Pass柜台在地点栏独立展示，并提供室内定位及兑换步骤往返入口', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;

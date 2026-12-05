@@ -3,6 +3,19 @@ import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
+test('登机箱寄存按尺寸核价，不默认大件收费，原车次保持', async () => {
+  const page = await readFile(new URL('../dist/day-three.html', import.meta.url), 'utf8');
+  const dom = new JSDOM(page);
+  const doc = dom.window.document;
+  assert.doesNotMatch(doc.body.textContent, /大箱子|按一只大|准备1,100日元/);
+  const guide = doc.getElementById('baggage-guide').textContent;
+  assert.match(guide, /115.*550/s);
+  assert.match(guide, /116.*1,100/s);
+  assert.match(guide, /登机箱.*不.*自动/s);
+  assert.match(doc.querySelector('#stop-jr').textContent, /17:08/);
+  dom.window.close();
+});
+
 const html = await readFile(new URL('../dist/day-three.html', import.meta.url), 'utf8').catch(() => '');
 const key = 'kyushu-2026-12-08:v1';
 
