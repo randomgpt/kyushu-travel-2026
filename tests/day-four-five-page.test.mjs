@@ -88,7 +88,7 @@ test('第四天预约提醒可从行程进入，站名方向、车次及跨日�
   assert.match(doc.querySelector('#seat-reservation').textContent, /普通车指定席.*免费/s);
   assert.match(doc.querySelector('#seat-reservation [lang="ja"]').textContent, /ひゅうが10号/);
   assert.match(doc.querySelector('#aoshima-jr').textContent, /1936D.*没有指定席/s);
-  assert.match(doc.querySelector('#udo-return').textContent, /12:45.*13:02.*宮崎駅/s);
+  assert.match(doc.querySelector('#udo-return').textContent, /12:40.*13:02.*宮崎駅/s);
   assert.equal(doc.querySelector('[rel="prev"]').getAttribute('href'), './day-three.html');
   assert.equal(doc.querySelector('[rel="next"]').getAttribute('href'), './day-five.html');
 });
@@ -104,4 +104,30 @@ test('第五天保留08:45巴士、13:30船及夜神乐，并明确寄存与受�
   for (const id of ['place-nobeoka-bus', 'place-takachiho-bc', 'place-baggage', 'place-boat', 'place-shrine', 'place-kagura']) assert.ok(doc.getElementById(id), id);
   assert.equal(doc.querySelector('[rel="prev"]').getAttribute('href'), './day-four.html');
   assert.equal(doc.querySelector('[rel="next"]'), null);
+});
+
+test('第四天海岸两站按北返顺序可逐段导航，并保留JR取箱与指定席衔接', async t => {
+  const { doc } = await openPage(t, 'day-four');
+  const stops = [...doc.querySelectorAll('.timeline > .stop')].map(stop => stop.id);
+  assert.deepEqual(stops, ['stop-morning', 'stop-udo', 'stop-return', 'stop-coast', 'stop-coast-bus', 'stop-aoshima', 'stop-jr', 'stop-nobeoka']);
+  for (const id of ['place-phoenix-bus', 'place-phoenix', 'place-horikiri', 'place-horikiri-bus']) {
+    assert.ok(doc.querySelector(`.map-index a[href="#${id}"]`), id);
+    const card = doc.getElementById(id);
+    assert.equal(card.querySelector('[data-copy]').dataset.copy, card.querySelector('[lang="ja"]').textContent);
+  }
+  doc.querySelector('#stop-return a[href="#udo-return"]').click();
+  assert.equal(doc.querySelector('[data-guide-panel="transport"]').hidden, false);
+  assert.match(doc.querySelector('#udo-return').textContent, /13:02.*13:29.*宮崎駅/s);
+  doc.querySelector('#udo-return a[href="#place-phoenix-bus"]').click();
+  assert.equal(doc.querySelector('[data-guide-panel="places"]').hidden, false);
+  const walk = new URL(doc.querySelector('#coast-walk [data-walk-map]').href);
+  assert.equal(walk.searchParams.get('travelmode'), 'walking');
+  assert.equal(walk.searchParams.get('origin'), '31.768999,131.478447');
+  assert.equal(walk.searchParams.get('destination'), '31.7766722,131.482375');
+  assert.match(doc.querySelector('#horikiri-aoshima').textContent, /15:35.*15:55.*16:01/s);
+  assert.match(doc.querySelector('#stop-morning').textContent, /便当/);
+  assert.match(doc.querySelector('#coast-walk').textContent, /餐厅.*休业/s);
+  assert.match(doc.querySelector('#aoshima-walk').textContent, /16:01.*17:10/s);
+  assert.match(doc.querySelector('#aoshima-jr').textContent, /17:41.*18:13/s);
+  assert.match(doc.querySelector('#seat-reservation').textContent, /19:30.*20:45/s);
 });

@@ -72,3 +72,26 @@ test('总览到第四第五天，再返回第三天，清单互不污染', async
   await page.locator('.day-navigation [rel="prev"]').click();
   await expect(page).toHaveURL(/day-three.html$/);
 });
+
+test('第四天海岸步骤、四个地点入口及步行导航在手机上可用', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/day-four.html#coast-walk');
+  await expect(page.locator('[data-guide-panel="transport"]')).toBeVisible();
+  const walk = new URL(await page.locator('[data-walk-map]').getAttribute('href'));
+  expect(walk.searchParams.get('travelmode')).toBe('walking');
+  for (const id of ['place-phoenix', 'place-horikiri']) {
+    await page.locator(`#coast-walk a[href="#${id}"]`).click();
+    await expect(page.locator(`#${id}`)).toBeVisible();
+    await expect(page.locator(`#${id} [data-copy]`)).toBeVisible();
+    await page.locator(`#${id} a[href="#coast-walk"]`).click();
+  }
+  await page.goto('/day-four.html#place-phoenix-bus');
+  await expect(page.locator('#place-phoenix-bus')).toBeVisible();
+  await page.locator('#place-phoenix-bus a[href="#udo-return"]').click();
+  await expect(page.locator('#udo-return')).toBeVisible();
+  await page.goto('/day-four.html#place-horikiri-bus');
+  await page.locator('#place-horikiri-bus a[href="#horikiri-aoshima"]').click();
+  await expect(page.locator('#horikiri-aoshima')).toBeVisible();
+  await expect(page.locator('#horikiri-aoshima')).toContainText('15:55');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
