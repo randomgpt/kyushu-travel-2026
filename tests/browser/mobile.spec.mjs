@@ -50,25 +50,36 @@ for (const width of [320, 390]) {
 }
 
 for (const width of [320, 390]) {
-  test(`${width}px 市内交通可从行程跳转并保留晚到选择`, async ({ page }) => {
+  test(`${width}px 寄存与JR往返可从行程找到具体地点，并保留晚到选择`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await page.locator('.bottom-nav a[href="#checklist"]').click();
     await page.locator('[data-check="baggage"]').check();
     await page.locator('.bottom-nav a[href="#itinerary"]').click();
+    await page.locator('#stop-luggage summary').click();
+    await page.locator('#stop-luggage a[href="#station-luggage"]').click();
+    await page.locator('#station-luggage a[href="#place-chuo-storage"]').click();
+    await expect(page.locator('#place-chuo-storage')).toBeVisible();
+    await page.locator('#place-chuo-storage a[href="#station-luggage"]').click();
+    await page.locator('.transport-jumps a[href="#chuo-to-senganen"]').click();
+    await expect(page.locator('#chuo-to-senganen .travel-steps')).toContainText('15:14');
+    await page.locator('#chuo-to-senganen a[href="#place-senganen-station"]').click();
+    await expect(page.locator('#place-senganen-station')).toBeVisible();
+    await page.locator('#place-senganen-station a[href="#senganen-to-chuo"]').click();
+    await expect(page.locator('#senganen-to-chuo')).toContainText('17:30');
+    await page.locator('.bottom-nav a[href="#itinerary"]').click();
     await page.locator('[data-mode="late"]').click();
+    await expect(page.locator('[data-mode-note]')).toContainText('先回原柜取箱');
     await page.locator('#stop-hotel summary').click();
     await page.locator('#stop-hotel a[href="#chuo-to-tenmonkan"]').click();
     await expect(page.locator('#chuo-to-tenmonkan')).toBeVisible();
-    await page.locator('.transport-jumps a[href="#tenmonkan-to-senganen"]').click();
-    await expect(page.locator('#tenmonkan-to-senganen .travel-steps')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.reload();
     await page.locator('.bottom-nav a[href="#itinerary"]').click();
     await expect(page.locator('[data-mode="late"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('[data-check="baggage"]')).toBeChecked();
-    await expect(page.locator('[data-mode-note]')).toContainText('14:30');
+    await expect(page.locator('[data-mode-note]')).toContainText('15:14');
   });
 }
 

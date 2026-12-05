@@ -6,7 +6,7 @@ import { mountPanels } from '../src/guide-navigation.mjs';
 
 const html = await readFile(new URL('../src/index.html', import.meta.url), 'utf8');
 
-for (const id of ['place-airport-bus', 'place-hakata-arrival', 'place-pass-hakata']) {
+for (const id of ['place-airport-bus', 'place-hakata-arrival', 'place-pass-hakata', 'place-chuo-storage', 'place-senganen-station', 'place-chuo-tram']) {
   test(`首日 ${id} 深链激活地点栏并可返回实际乘车或兑换步骤`, t => {
     const dom = new JSDOM(html, { url: `https://example.test/index.html#${id}` });
     t.after(() => dom.window.close());
