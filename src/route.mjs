@@ -14,6 +14,6 @@ export function getRouteStops(mode) {
       { id: 'chuo-return', label: '回中央站取箱' },
       { id: 'hotel', label: '天文馆入住' }
     ];
-  return [...COMMON_STOPS, ...afternoon, { id: 'tenmonkan', label: '天文馆晚餐' }]
+  return [...COMMON_STOPS, ...afternoon, { id: 'tenmonkan', label: '天文馆晚餐' }, { id: 'nightwalk', label: '西乡与灯饰散步' }]
     .map((stop, index) => ({ ...stop, number: String(index + 1).padStart(2, '0') }));
 }

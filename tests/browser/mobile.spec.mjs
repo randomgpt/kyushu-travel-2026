@@ -50,6 +50,27 @@ for (const width of [320, 390]) {
 }
 
 for (const width of [320, 390]) {
+  test(`${width}px 饭后散步可从行程往返三个夜间地点并复制日文`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#stop-nightwalk');
+    await page.locator('#stop-nightwalk a[href="#evening-walk"]').click();
+    for (const id of ['place-saigo-statue', 'place-gate', 'place-minato-lights']) {
+      await page.locator(`#evening-walk a[href="#${id}"]`).click();
+      await expect(page.locator(`#${id}`)).toBeVisible();
+      await page.locator(`#${id} [data-copy]`).click();
+      await expect(page.locator(`#${id} [data-copy-status]`)).toContainText(/长按|已复制/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.locator(`#${id} a[href="#evening-walk"]`).click();
+    }
+    await expect(page.locator('#evening-walk')).toContainText('18:00—22:00');
+    await page.locator('.bottom-nav a[href="#itinerary"]').click();
+    await page.locator('[data-mode="late"]').click();
+    await page.locator('[data-route-summary] a[href="#stop-nightwalk"]').click();
+    await expect(page.locator('#stop-nightwalk')).toBeVisible();
+    await expect(page.locator('#stop-nightwalk .stop-number')).toHaveText('07');
+  });
+
   test(`${width}px 寄存与JR往返可从行程找到具体地点，并保留晚到选择`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });

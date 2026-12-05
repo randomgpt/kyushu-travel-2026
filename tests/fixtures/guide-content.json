@@ -37,7 +37,12 @@
       "senganen-to-chuo",
       "place-chuo-storage",
       "place-senganen-station",
-      "place-chuo-tram"
+      "place-chuo-tram",
+      "stop-nightwalk",
+      "evening-walk",
+      "evening-walk-title",
+      "place-saigo-statue",
+      "place-minato-lights"
     ],
     "stops": {
       "normal": [
@@ -48,7 +53,8 @@
         "stop-senganen",
         "stop-chuo-return",
         "stop-hotel",
-        "stop-tenmonkan"
+        "stop-tenmonkan",
+        "stop-nightwalk"
       ],
       "late": [
         "stop-airport",
@@ -56,7 +62,8 @@
         "stop-shinkansen",
         "stop-hotel",
         "stop-shiroyama",
-        "stop-tenmonkan"
+        "stop-tenmonkan",
+        "stop-nightwalk"
       ]
     },
     "travelSteps": {
@@ -67,7 +74,8 @@
       "station-luggage": 5,
       "chuo-to-senganen": 5,
       "senganen-to-chuo": 4,
-      "chuo-to-tenmonkan": 5
+      "chuo-to-tenmonkan": 5,
+      "evening-walk": 5
     },
     "sources": [
       "https://timetable.jr-odekake.net/train-timetable/90891?date=20261206",
@@ -93,7 +101,11 @@
       "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0032/00325101.html?c=29007&d=06&ym=202612",
       "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0010/00108201.html?c=11320&d=06&ym=202612",
       "https://www.jrkyushu.co.jp/railway/station/locker/__icsFiles/afieldfile/2026/08/28/coin_lockers_260828.pdf",
-      "https://www.kotsu-city-kagoshima.jp/howto/"
+      "https://www.kotsu-city-kagoshima.jp/howto/",
+      "https://www.kagoshima-kankou.com/guide/10520",
+      "https://www.city.kagoshima.lg.jp/faq-bunka-sport/kanshin/q30.html",
+      "https://www.pref.kagoshima.jp/ab10/turumarjouatoraito.html",
+      "https://www.kagoshima-kankou.com/event/51963"
     ],
     "photoCredits": [
       "https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg",
@@ -112,7 +124,9 @@
       "天文館通": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E6%96%87%E9%A4%A8%E9%80%9A%20%E9%B9%BF%E5%85%90%E5%B3%B6",
       "鹿児島中央駅 コインロッカー": "https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2023/03/14/kagoshimacyuuoueki_kounaizu.pdf",
       "仙巌園駅": "https://www.google.com/maps/search/?api=1&query=%E4%BB%99%E5%B7%8C%E5%9C%92%E9%A7%85%20%E9%B9%BF%E5%85%90%E5%B3%B6",
-      "鹿児島中央駅前 電停": "https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E5%85%90%E5%B3%B6%E4%B8%AD%E5%A4%AE%E9%A7%85%E5%89%8D%20%E9%9B%BB%E5%81%9C"
+      "鹿児島中央駅前 電停": "https://www.google.com/maps/search/?api=1&query=%E9%B9%BF%E5%85%90%E5%B3%B6%E4%B8%AD%E5%A4%AE%E9%A7%85%E5%89%8D%20%E9%9B%BB%E5%81%9C",
+      "西郷隆盛銅像": "https://www.google.com/maps/search/?api=1&query=%E8%A5%BF%E9%83%B7%E9%9A%86%E7%9B%9B%E9%8A%85%E5%83%8F%20%E9%B9%BF%E5%85%90%E5%B3%B6%E5%B8%82%E5%9F%8E%E5%B1%B1%E7%94%BA",
+      "みなと大通り公園": "https://www.google.com/maps/search/?api=1&query=%E3%81%BF%E3%81%AA%E3%81%A8%E5%A4%A7%E9%80%9A%E3%82%8A%E5%85%AC%E5%9C%92%20%E9%B9%BF%E5%85%90%E5%B3%B6%E5%B8%82"
     }
   },
   "day-two.html": {
