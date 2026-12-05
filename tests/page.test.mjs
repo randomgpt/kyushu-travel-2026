@@ -19,11 +19,12 @@ test('无托运行李的首日不安排机场取箱，登机箱无需预约特�
   dom.window.close();
 });
 
-test('两处Pass柜台在地点栏独立展示，并提供室内定位及兑换步骤往返入口', () => {
+test('直达巴士上下车与博多兑换在地点栏独立定位，并可往返中文步骤', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   for (const [id, guideId, location, map] of [
-    ['place-pass-airport', 'railpass-exchange', 'Access Hall', 'https://www.fukuoka-airport.jp/map/index.html?floor_id=int_1f&location_id=jr_intl'],
+    ['place-airport-bus', 'airport-to-hakata', '6、7号', 'https://www.fukuoka-airport.jp/assets/access/img/zh/bus_int_all.svg'],
+    ['place-hakata-arrival', 'railpass-exchange', '筑紫口', 'https://www.nishitetsu.jp/userfiles/page_contents/9b96270acebe6530637a2ed7ce3c9c74.png'],
     ['place-pass-hakata', 'hakata-pass-counter', '中央改札口', 'https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2024/09/30/hakataeki_kounaizu20241001.pdf']
   ]) {
     const card = doc.getElementById(id);
@@ -39,15 +40,18 @@ test('两处Pass柜台在地点栏独立展示，并提供室内定位及兑换�
   dom.window.close();
 });
 
-test('机场兑换Pass可从行程和交通目录直达，无JS也能阅读博多后备与有效期', () => {
+test('首日只保留直达巴士与博多兑换，材料和有效期无需JS也能阅读', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   const counter = doc.getElementById('railpass-exchange');
   assert.ok(counter);
   assert.equal(counter.closest('[hidden], details:not([open])'), null);
-  assert.ok(doc.querySelector('#stop-airport a[href="#railpass-exchange"]'));
+  assert.ok(doc.querySelector('#stop-airport a[href="#airport-to-hakata"]'));
   assert.ok(doc.querySelector('.transport-jumps a[href="#railpass-exchange"]'));
-  for (const word of ['Access Hall', '9:00—17:00', '护照原件', '12月6—12日', '13、14日', '7:00—22:00', 'JR九州']) assert.ok(counter.textContent.includes(word), word);
+  for (const word of ['筑紫口', '中央改札口', '护照原件', 'Klook', '12月6—12日', '13、14日', '7:00—22:00', 'JR九州', '60—90分钟']) assert.ok(counter.textContent.includes(word), word);
+  assert.doesNotMatch(doc.body.textContent, /接驳|国内線連絡|K13|K11|机场兑换|机场柜台|机场排队|博多后备/);
+  assert.match(doc.querySelector('#stop-shinkansen').textContent, /博多.*兑换/);
+  assert.match(doc.querySelector('[data-check="railpass"]').closest('label').textContent, /博多/);
   assert.doesNotMatch(doc.body.textContent, /赠票|优惠码|QR-Ticket/);
   dom.window.close();
 });
@@ -103,23 +107,23 @@ test('12:00到博多仍需取票时明确改看后续车，站内准备时间前
   const guide = doc.querySelector('#hakata-to-kagoshima');
   assert.ok(guide);
   assert.match(guide.querySelector('.travel-summary').textContent, /12:00.*取票.*13:01/);
-  assert.match(doc.querySelector('[data-stop="hakata"] .stop-body').textContent, /45—60分钟/);
-  assert.match(doc.querySelector('[data-stop="shinkansen"] .transfer-note').textContent, /45—60分钟/);
+  assert.match(doc.querySelector('[data-stop="hakata"] .stop-body').textContent, /60—90分钟/);
+  assert.match(doc.querySelector('[data-stop="shinkansen"] .transfer-note').textContent, /60—90分钟/);
   assert.doesNotMatch(doc.querySelector('#itinerary').textContent, /20—40分钟/);
   dom.window.close();
 });
 
-test('机场交通在无JS时也提供中文操作、付款和换乘步骤', () => {
+test('直达巴士无需JS即可读完候车、付款、下车和博多兑换顺序', () => {
   const dom = new JSDOM(html);
   const doc = dom.window.document;
   const airport = doc.querySelector('#airport-to-hakata');
   assert.ok(airport, '机场至博多应有站内中文指南');
   assert.equal(airport.closest('[hidden], details:not([open])'), null);
   assert.ok(airport.querySelectorAll('.travel-steps > li').length >= 5);
-  for (const word of ['国际航站楼', '5号', '国内航站楼', 'K13', 'K12', 'K11', '¥260', '¥520', '出闸']) assert.ok(airport.textContent.includes(word), word);
-  const bus = doc.querySelector('#airport-bus');
-  assert.ok(bus);
-  for (const word of ['6、7', '筑紫口', '无现金', '前门', '¥380']) assert.ok(bus.textContent.includes(word), word);
+  for (const word of ['国际航站楼', '6、7', '筑紫口', '无现金', '前门', '¥380', '¥760', '15分钟', '30—45分钟']) assert.ok(airport.textContent.includes(word), word);
+  assert.equal(airport.querySelectorAll('.travel-alternative').length, 0);
+  assert.ok(airport.querySelector('a[href="#railpass-exchange"]'));
+  assert.match(doc.getElementById('budget').textContent, /760/);
   assert.equal(doc.querySelectorAll('#transport iframe, #transport script[src]').length, 0);
   dom.window.close();
 });
