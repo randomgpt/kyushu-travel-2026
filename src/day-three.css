@@ -14,3 +14,7 @@
   .connection-table th, .connection-table td { padding: 11px 5px; }
   .day-three .day-summary small { font-size: 10px; }
 }
+
+.day-three-stop-map { margin: 20px 0 0; }
+.day-three-stop-map img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; background: white; }
+.day-three-stop-map figcaption { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.8; }
