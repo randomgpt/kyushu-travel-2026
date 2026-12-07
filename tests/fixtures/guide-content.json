@@ -165,90 +165,79 @@
     "stops": {
       "main": [
         "stop-baggage",
-        "stop-yunohira",
+        "stop-early-outbound",
         "stop-shore",
-        "stop-footbath",
         "stop-return",
         "stop-jr",
         "stop-maruo",
+        "stop-late-outbound",
+        "stop-late-return",
+        "stop-late-rest",
+        "stop-late-jr",
+        "stop-late-shuttle",
         "stop-onsen"
       ]
     },
     "travelSteps": {
-      "ferry-guide": 6,
-      "island-bus": 5,
+      "ferry-guide": 5,
+      "island-bus": 4,
+      "return-guide": 4,
       "jr-guide": 4,
       "maruo-bus": 4,
       "fallback": 5
     },
     "timetables": {
-      "island-bus": [
+      "route-comparison": [
         [
-          "站名",
-          "10:00港发 A线",
-          "10:30港发 B线"
+          "路段",
+          "A · 09:56出发",
+          "B · 11:56出发"
         ],
         [
-          "桜岛港（始发）",
-          "10:00",
-          "10:30"
+          "玉手箱去指宿",
+          "1号09:56→10:47",
+          "3号11:56→12:48"
         ],
         [
-          "游客中心",
-          "10:06",
-          "10:36"
+          "返回中央站",
+          "普通1338D12:06→13:30",
+          "玉手箱4号12:57→13:48"
         ],
         [
-          "乌岛",
-          "10:09",
-          "10:39"
+          "取箱与换乘",
+          "27分钟",
+          "86分钟"
         ],
         [
-          "赤水广场",
-          "10:11",
-          "10:41"
+          "中央站去雾岛",
+          "雾岛12号·指定席13:57→14:43",
+          "普通6946M·无指定席15:14→16:19"
         ],
         [
-          "汤之平",
-          "10:40",
-          "11:10"
-        ],
-        [
-          "桜岛港",
-          "10:55",
-          "11:25"
+          "酒店接送",
+          "15:15→约15:35留32分钟接车",
+          "16:30→约16:50仅11分钟接车"
         ]
       ]
     },
     "sources": [
-      "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/10/19b0ccb7636fddf90a1cda2a24229445.pdf",
+      "https://www.jrkyushu.co.jp/trains/ibusukinotamatebako/",
+      "https://www.jrkyushu.co.jp/trains/ibusukinotamatebako/__icsFiles/afieldfile/2026/11/30/calendar202611_202701.pdf",
+      "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0016/00162601.html?c=28919&d=07&ym=202612",
+      "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0004/00047701.html?c=28933&d=07&ym=202612",
+      "https://www.jrkyushu-timetable.jp/jr-k_time/2612/0032/00325101.html?c=28933&d=07&ym=202612",
+      "https://www.jrkyushu.co.jp/english/railpass/railpass.html",
+      "https://www.jrkyushu.co.jp/trains/info/",
       "https://www.kotsu-city-kagoshima.jp/howto/",
-      "https://www.city.kagoshima.lg.jp/sakurajima-ferry/koro-jikoku/documents/202510heijitujikokuhyou2.pdf",
-      "https://www.city.kagoshima.lg.jp/sakurajima-ferry/howtouse/hajimete.html",
-      "https://www.kagoshima-yokanavi.jp/article/to-sakurajima",
-      "https://visitor.sakurajima.gr.jp/guide.html",
-      "https://visitor.sakurajima.gr.jp/facility.html",
-      "https://www.sakurajima.gr.jp/spot/4094.html",
-      "https://www.kagoshima-yokanavi.jp/spot/10025",
-      "https://www.kagoshima-yokanavi.jp/spot/10047",
-      "https://www.sakurajima.gr.jp/spot/4093.html",
-      "https://www.megumikan.jp/お食事処/",
-      "https://www.jrkyushu.co.jp/railway/station/1191490_1601.html",
-      "https://www.jrkyushu-timetable.jp/sp/2612/0032/00325101.html?d=20261207&t=2893301",
+      "https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2023/03/14/kagoshimacyuuoueki_kounaizu.pdf",
       "https://www.thepulse-kirishima.com/pdf/bus_schedule.pdf"
     ],
-    "photoCredits": [
-      "https://commons.wikimedia.org/wiki/File:Sakurajima_from_the_Port_of_Kagoshima.jpg",
-      "https://creativecommons.org/licenses/by-sa/4.0/"
-    ],
+    "photoCredits": [],
     "mapUrls": {
-      "桜島港フェリーターミナル": "https://www.google.com/maps/search/?api=1&query=桜島港フェリーターミナル",
-      "桜島ビジターセンター": "https://www.google.com/maps/search/?api=1&query=桜島ビジターセンター",
-      "湯之平展望所": "https://www.google.com/maps/search/?api=1&query=湯之平展望所+桜島",
-      "桜島溶岩なぎさ公園足湯": "https://www.google.com/maps/search/?api=1&query=桜島溶岩なぎさ公園足湯",
       "天文館通 鹿児島": "https://www.google.com/maps/search/?api=1&query=%E5%A4%A9%E6%96%87%E9%A4%A8%E9%80%9A%20%E9%B9%BF%E5%85%90%E5%B3%B6",
-      "霧島神宮駅": "https://www.thepulse-kirishima.com/pdf/bus_schedule.pdf",
-      "鹿児島駅": "https://www.google.com/maps/search/?api=1&query=鹿児島駅"
+      "鹿児島中央駅 コインロッカー": "https://www.jrkyushu.co.jp/railway/station/__icsFiles/afieldfile/2023/03/14/kagoshimacyuuoueki_kounaizu.pdf",
+      "指宿駅": "https://www.google.com/maps/search/?api=1&query=%E6%8C%87%E5%AE%BF%E9%A7%85%20%E9%B9%BF%E5%85%90%E5%B3%B6",
+      "霧島神宮駅": "https://www.thepulse-kirishima.com/pdf/bus_schedule.pdf"
     }
   },
   "overview.html": {

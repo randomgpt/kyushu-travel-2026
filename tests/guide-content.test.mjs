@@ -8,7 +8,7 @@ const panelLabels = { itinerary: '行程', transport: '交通', places: '地点'
 const panels = Object.keys(panelLabels);
 const checkIds = {
   'index.html': ['hotel', 'railpass', 'reservation', 'baggage', 'documents', 'maps'],
-  'day-two.html': ['baggage', 'pass', 'island-bus', 'ferry', 'shuttle', 'dinner', 'towel', 'offline']
+  'day-two.html': ['baggage-chuo', 'pass', 'rain-running', 'train-seats', 'return-plan', 'shuttle-confirmed', 'towel', 'offline']
 };
 const pageBudgets = { 'index.html': 475045, 'day-two.html': 333548, 'overview.html': 306697 };
 const scenes = ['welcome', 'direction', 'warning', 'complete'];
@@ -43,7 +43,7 @@ for (const [filename, previous, next] of [
 
 for (const [filename, day, date, stops] of [
   ['index.html', '01', '12月6日', ['福冈 → 鹿儿岛', '仙岩园', '天文馆']],
-  ['day-two.html', '02', '12月7日', ['樱岛', '雾岛神宫站', '丸尾温泉']],
+  ['day-two.html', '02', '12月7日', ['指宿', '鹿儿岛中央', '丸尾温泉']],
   ['day-three.html', '03', '12月8日', ['雾岛神宫', '高千穗牧场', '宫崎']],
   ['day-four.html', '04', '12月9日', ['鹈户神宫', '青岛', '延冈']],
   ['day-five.html', '05', '12月10日', ['高千穗峡', '高千穗神社', '高千穗神乐']]
@@ -182,12 +182,10 @@ for (const [filename, expected] of Object.entries(baseline)) {
     }
     if (filename === 'day-two.html') {
       const headings = places.map(card => card.querySelector('h3')?.textContent.trim());
-      const positions = ['游客中心', '汤之平', '足汤'].map(text => headings.findIndex(heading => heading?.includes(text)));
-      assert.ok(positions[0] >= 0 && positions[0] < positions[1] && positions[1] < positions[2],
-        '主要玩法按游客中心、汤之平、足汤排列');
-      assert.match(doc.getElementById('island').textContent, /溶岩|熔岩/);
-      assert.match(doc.getElementById('island').textContent, /游客中心/);
-      assert.match(doc.getElementById('island').textContent, /足汤/);
+      assert.ok(headings.some(heading => heading?.includes('中央站')));
+      assert.ok(headings.some(heading => heading?.includes('指宿')));
+      assert.match(doc.getElementById('island').textContent, /9分钟/);
+      assert.match(doc.getElementById('island').textContent, /指定席/);
     }
   });
 
@@ -247,7 +245,7 @@ test('第一天无JS仍可读正常路线和晚到备选，标题说明两者关
   assert.ok(routeHasHeading(late, /晚到.*(?:备选|替代)/), '晚到路线标题应明确标记备选关系');
 });
 
-for (const [filename, cities] of [['index.html', ['福冈', '鹿儿岛']], ['day-two.html', ['樱岛', '丸尾']]]) {
+for (const [filename, cities] of [['index.html', ['福冈', '鹿儿岛']], ['day-two.html', ['指宿', '丸尾']]]) {
   test(`${filename} 行程仍包含当天出发地与目的地`, async t => {
     const html = await readFile(new URL(`../dist/${filename}`, import.meta.url), 'utf8');
     const doc = openPage(t, html, filename);
