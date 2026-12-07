@@ -209,3 +209,67 @@ test('返程巴士从交通进入独立地点卡，定位站点而非园区且�
   assert.ok(doc.querySelector('#place-farm a[href="#place-farm-bus"]'));
   assert.notEqual(new URL(doc.querySelector('#place-farm .button-link').href).searchParams.get('query'), location.searchParams.get('query'));
 });
+
+test('双方案默认宽裕，切换后四栏目、日文和换乘提示同时更新', t => {
+  const { doc } = openPage(t);
+  const early = doc.querySelector('[data-day-three-option="early"]');
+  const relaxed = doc.querySelector('[data-day-three-option="relaxed"]');
+  assert.ok(early, '必须可以切换提前出发');
+  assert.equal(relaxed.getAttribute('aria-pressed'), 'true');
+  const maps = [...doc.querySelectorAll('#places a[href^="https://www.google.com/maps/"]')].map(a => a.href);
+  early.click();
+  assert.equal(early.getAttribute('aria-pressed'), 'true');
+  assert.match(doc.querySelector('[data-day-three-status]').textContent, /提前出发.*17:13/);
+  for (const id of ['stop-miyakonojo', 'to-miyakonojo', 'place-shrine-bus']) assert.match(doc.getElementById(id).textContent, /14:00/, id);
+  for (const id of ['stop-jr', 'to-miyazaki', 'place-miyakonojo', 'checklist', 'running-reminder']) assert.match(doc.getElementById(id).textContent, /16:08.*6880M|6880M.*16:08/s, id);
+  assert.match(doc.querySelector('#stop-jr').textContent, /52分钟/);
+  assert.match(doc.querySelector('#to-miyazaki [lang="ja"]').textContent, /16時08分.*6880M/);
+  assert.match(doc.querySelector('#baggage-guide [lang="ja"]').textContent, /13時40分/);
+  assert.match(doc.querySelector('#stop-shrine').textContent, /13:30.*结束/s);
+  assert.doesNotMatch(doc.querySelector('#stop-shrine').textContent, /90分钟|慢慢走/);
+  assert.match(doc.querySelector('#farm-return').textContent, /15:39.*已.*14:00/s);
+  for (const panel of doc.querySelectorAll('[data-guide-panel]')) {
+    assert.doesNotMatch(panel.textContent, /16:00|17:16|18:24|19:33|6884M|68分钟|15:45|15:00—15:20/, panel.dataset.guidePanel);
+  }
+  const rows = [...doc.querySelectorAll('.connection-table tbody tr')].map(row => row.textContent);
+  assert.match(rows[3], /14:00 → 15:16/);
+  assert.match(rows[4], /16:08 → 17:13.*6880M/);
+  assert.deepEqual([...doc.querySelectorAll('#places a[href^="https://www.google.com/maps/"]')].map(a => a.href), maps);
+  relaxed.click();
+  assert.match(doc.querySelector('#stop-shrine').textContent, /参拜90分钟/);
+  assert.match(doc.querySelector('#to-miyazaki [lang="ja"]').textContent, /18時24分.*6884M/);
+  assert.match(doc.querySelector('#place-miyazaki').textContent, /19:33/);
+});
+
+test('方案与共用准备保存，切换清除旧换乘确认，刷新和历史恢复一致', async t => {
+  const { doc, window } = openPage(t, { saved: '{"version":1,"checked":["pass","community-bus","afternoon-transfer","running"]}', hash: '#to-miyazaki' });
+  assert.ok(doc.querySelector('[data-day-three-option="early"]'));
+  doc.querySelector('[data-day-three-option="early"]').click();
+  const saved = window.localStorage.getItem(key);
+  assert.deepEqual(JSON.parse(saved), { version: 1, route: 'early', checked: ['pass', 'community-bus'] });
+  assert.equal(doc.querySelector('[data-progress]').textContent, '2 / 9');
+  const restored = openPage(t, { saved, hash: '#place-miyakonojo' });
+  assert.equal(restored.doc.querySelector('[data-day-three-option="early"]').getAttribute('aria-pressed'), 'true');
+  assert.match(restored.doc.querySelector('#place-miyakonojo').textContent, /15:16.*16:08/s);
+  window.localStorage.setItem(key, '{"version":1,"route":"relaxed","checked":["baggage"]}');
+  window.dispatchEvent(new window.PageTransitionEvent('pageshow', { persisted: true }));
+  await new Promise(resolve => window.setTimeout(resolve, 10));
+  assert.match(doc.querySelector('#to-miyazaki').textContent, /18:24/);
+  assert.equal(doc.querySelector('[data-progress]').textContent, '1 / 9');
+});
+
+test('无存储仍能切换且不覆盖坏记录，无脚本也有提前方案对照', t => {
+  for (const options of [{ saved: '{bad' }, { saved: '{"version":1,"route":null,"checked":["pass","running"]}' }, { blocked: true }]) {
+    const { doc, window } = openPage(t, options);
+    assert.ok(doc.querySelector('[data-day-three-option="early"]'));
+    doc.querySelector('[data-day-three-option="early"]').click();
+    assert.match(doc.querySelector('#to-miyazaki').textContent, /16:08/);
+    assert.match(doc.querySelector('[data-storage-note]').textContent, /无法保存/);
+    if (options.saved) assert.equal(window.localStorage.getItem(key), options.saved);
+  }
+  const { doc } = openPage(t, { scripts: false });
+  const fallback = doc.querySelector('noscript');
+  assert.ok(fallback);
+  assert.match(fallback.textContent, /14:00.*15:16.*16:08.*17:13/s);
+  assert.match(fallback.textContent, /13:30.*结束/s);
+});

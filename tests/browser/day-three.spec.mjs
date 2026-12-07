@@ -1,5 +1,59 @@
 import { test, expect } from '@playwright/test';
 
+test('手机双方案在各栏目都可切换，时间与确认同步且刷新保留', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/day-three.html#checklist');
+  await page.locator('[data-check="community-bus"]').check();
+  await page.locator('[data-check="afternoon-transfer"]').check();
+  await page.locator('[data-check="running"]').check();
+  await page.locator('[data-day-three-option="early"]').click();
+  await expect(page.locator('[data-check="community-bus"]')).toBeChecked();
+  await expect(page.locator('[data-check="afternoon-transfer"]')).not.toBeChecked();
+  await expect(page.locator('[data-check="running"]')).not.toBeChecked();
+  await expect(page.locator('[data-progress]')).toHaveText('1 / 9');
+  for (const [panel, id, text] of [
+    ['itinerary', 'stop-jr', '16:08'], ['transport', 'to-miyazaki', '6880M'],
+    ['places', 'place-miyazaki', '17:13'], ['checklist', 'checklist', '16:08']
+  ]) {
+    await page.locator(`.bottom-nav a[href="#${panel}"]`).click();
+    await expect(page.locator(`#${id}`)).toContainText(text);
+    await expect(page.locator('[data-day-three-option="early"]')).toBeVisible();
+  }
+  await page.reload();
+  await expect(page.locator('[data-day-three-option="early"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-check="community-bus"]')).toBeChecked();
+  await page.locator('[data-day-three-option="relaxed"]').click();
+  await expect(page.locator('[data-guide-panel="checklist"]')).toBeVisible();
+  await expect(page.locator('#checklist')).toContainText('18:24普通6884M');
+  await page.reload();
+  await expect(page.locator('[data-day-three-option="relaxed"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
+test('320px离线HTML切换不溢出，提前方案清楚说明只在入口短停', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await context.setOffline(true);
+  await page.goto(new URL('../../dist/day-three.html', import.meta.url).href);
+  await expect(page.locator('[data-day-three-option="relaxed"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-day-three-option="early"]').click();
+  await expect(page.locator('.day-three-route-note')).toContainText('不深入本殿');
+  for (const panel of ['itinerary', 'transport', 'places', 'checklist']) {
+    await page.locator(`.bottom-nav a[href="#${panel}"]`).click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), panel).toBe(true);
+    await expect(page.locator(`[data-guide-panel="${panel}"]`)).not.toContainText('18:24');
+  }
+  for (const button of await page.locator('[data-day-three-option]').all()) {
+    const box = await button.boundingBox();
+    expect(box.width).toBeGreaterThanOrEqual(44);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+  }
+  await page.locator('[data-day-three-option="relaxed"]').click();
+  await page.locator('.bottom-nav a[href="#transport"]').click();
+  await expect(page.locator('#to-miyazaki')).toContainText('68分钟');
+});
+
 test('地点按钮弹出导航时保留正确站点ID，原攻略仍停留在地点栏', async ({ page, context }) => {
   await context.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>导航出口检查</title>' }));
   await page.goto('/day-three.html#places');
