@@ -17,6 +17,14 @@
 .buffer-note { padding: 10px 0; color: var(--muted); }
 .buffer-note strong { color: var(--accent); font-size: 23px; }
 .day-two-rail { background: white; }
+.day-two .route-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0; }
+.day-two .route-toggle[hidden] { display: none; }
+.day-two .route-toggle button { min-height: 54px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--brown); font: inherit; font-size: 14px; line-height: 1.6; cursor: pointer; }
+.day-two .route-toggle button strong, .day-two .route-toggle button small { display: block; }
+.day-two .route-toggle button strong { font-size: 15px; }
+.day-two .route-toggle button small { margin-top: 3px; font-size: 12px; }
+.day-two .route-toggle button[aria-pressed="true"] { border-color: var(--accent); background: var(--soft); box-shadow: inset 0 -2px var(--accent); }
+.day-two .route-heading { margin: 28px 0 18px; color: var(--brown); font-size: 18px; line-height: 1.6; }
 .hotel-options a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (max-width: 700px) {
   .day-two-table { font-size: 12px; }

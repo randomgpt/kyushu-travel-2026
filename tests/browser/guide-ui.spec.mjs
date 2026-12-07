@@ -39,15 +39,15 @@ async function expectTouchTargets(locator) {
   expect(undersized).toEqual([]);
 }
 
-test('从周游巴士说明可直达樱岛玩法', async ({ page }) => {
+test('从玉手箱交通说明可直达列车玩法', async ({ page }) => {
   await page.goto('/day-two.html#island-bus');
-  const link = page.locator('#island-bus').getByRole('link', { name: '樱岛怎么玩' });
+  const link = page.locator('#island-bus').getByRole('link', { name: '列车与指宿具体怎么玩' });
   await expect(link).toBeVisible();
   await expectTouchTargets(link);
   await link.click();
   await expect(page).toHaveURL(/#island$/);
   await expectActivePanel(page, 'places');
-  await expect(page.getByRole('heading', { name: '樱岛具体怎么玩' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: '玉手箱与指宿怎么玩' })).toBeInViewport();
 });
 
 for (const day of days) {
@@ -201,7 +201,7 @@ test('保存晚到后打开仙岩园深链会显示正常路线与内容，同�
   await expect(page.locator('[data-progress]')).toHaveText('1 / 6');
 });
 
-test('第二天寄存和海边深链在正确栏目展开，前进后退复原目标', async ({ page }) => {
+test('第二天寄存和指宿深链在正确栏目展开，前进后退复原目标', async ({ page }) => {
   await page.goto('/day-two.html#baggage-fallback');
   await expectActivePanel(page, 'transport');
   await expect(page.locator('#baggage-fallback p').first()).toBeVisible();

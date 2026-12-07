@@ -29,7 +29,7 @@ test('六项和八项清单分别按实际总数计算进度', () => {
   assert.equal(firstDay.total, 6);
   assert.equal(firstDay.percent, 50);
 
-  const secondDay = getProgressView(['baggage', 'pass'], DAY_TWO_CHECKS);
+  const secondDay = getProgressView(['baggage-chuo', 'pass'], DAY_TWO_CHECKS);
   assert.equal(secondDay.completed, 2);
   assert.equal(secondDay.total, 8);
   assert.equal(secondDay.percent, 25);

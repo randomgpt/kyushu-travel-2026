@@ -78,9 +78,9 @@ test('实际下载三页置于同目录，离线往返、换乘与首次举旗�
         await expect(bus.locator('.travel-steps')).toBeVisible();
         await expect(bus).toContainText('¥380');
       } else {
-        await expect(offline.locator('[data-train-buffer]')).toHaveText('11分钟');
-        await expect(offline.locator('[data-train-departure]')).toHaveText('15:19');
-        await expect(offline.locator('[data-train-buffer]')).toHaveText('11分钟');
+        await expect(offline.locator('[data-train-buffer]')).toHaveText('32分钟');
+        await expect(offline.locator('[data-train-departure]')).toHaveText('13:57');
+        await expect(offline.locator('[data-train-buffer]')).toHaveText('32分钟');
       }
       await openPanel(offline, 'places');
       const card = offline.locator('[data-place]').filter({ has: offline.locator('[data-copy]') }).first();

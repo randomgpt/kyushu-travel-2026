@@ -1,6 +1,6 @@
 export const TRIP_DAYS = [
   { day: 1, date: '2026-12-06', weekday: '日', status: 'ready', href: './index.html', title: '福冈 → 鹿儿岛', summary: '上午抵达福冈，搭新干线南下。先放行李，下午按抵达时间选仙岩园或城山，晚上天文馆。', icon: 'shimazu' },
-  { day: 2, date: '2026-12-07', weekday: '一', status: 'ready', href: './day-two.html', title: '樱岛 → 丸尾温泉', summary: '坐船看火山、走海岸。下午搭JR和巴士，晚上泡温泉。', icon: 'sakurajima' },
+  { day: 2, date: '2026-12-07', weekday: '一', status: 'ready', href: './day-two.html', title: '指宿玉手箱 → 丸尾温泉', summary: '雨天改乘玉手箱。09:56出发接特急指定席，或11:56出发、12:57折返接普通JR；接送需酒店确认。', icon: 'sakurajima' },
   { day: 3, date: '2026-12-08', weekday: '二', status: 'ready', href: './day-three.html', title: '雾岛神宫 → 宫崎', summary: '寄箱后先步行去高千穗牧场，巴士返回再参拜神宫。搭Access到JR站，雾岛14号直达宫崎。', icon: 'kirishima' },
   { day: 4, date: '2026-12-09', weekday: '三', status: 'ready', href: './day-four.html', title: '日南海岸 → 延冈', summary: '先看鹈户神宫，凤凰道之驿午餐，步行到堀切峠，再去青岛看海。JR回宫崎取箱，日向10号指定席往延冈。', icon: 'udo' },
   { day: 5, date: '2026-12-10', weekday: '四', status: 'ready', href: './day-five.html', title: '高千穗峡与夜神乐', summary: '08:45延冈巴士进山，13:30划船。午后看峡谷与神社，晚上神乐，住高千穗。', icon: 'kagura' },

@@ -5,7 +5,7 @@ import { JSDOM, VirtualConsole } from 'jsdom';
 import { mountGuide } from '../src/guide-ui.mjs';
 
 const DAY_ONE_IDS = ['hotel', 'tickets', 'train', 'baggage', 'documents', 'maps'];
-const DAY_TWO_IDS = ['baggage', 'pass', 'island-bus', 'ferry', 'shuttle', 'dinner', 'towel', 'offline'];
+const DAY_TWO_IDS = ['baggage-chuo', 'pass', 'rain-running', 'train-seats', 'return-plan', 'shuttle-confirmed', 'towel', 'offline'];
 const DAY_ONE_KEY = 'kyushu-2026-12-06:v1';
 const DAY_TWO_KEY = 'kyushu-2026-12-07:v1';
 const UI_KEY = 'kyushu-guide-ui:v1';
@@ -166,7 +166,7 @@ test('六项清单部分确认时同步原生进度、百分比、计数与角�
 test('八项清单以八为分母并能切换到完成角色', t => {
   const { doc } = openPage(t, { checkIds: DAY_TWO_IDS, hash: '#checklist' });
   const { updateProgress } = mountGuide(doc);
-  updateProgress(['baggage', 'pass'], DAY_TWO_IDS);
+  updateProgress(['baggage-chuo', 'pass'], DAY_TWO_IDS);
   assertProgress(doc, { completed: 2, total: 8, percent: '25%', scene: 'welcome' });
 
   updateProgress(DAY_TWO_IDS, DAY_TWO_IDS, { announce: true });
