@@ -4,12 +4,11 @@ test('地点按钮弹出导航时保留正确站点ID，原攻略仍停留在地
   await context.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>导航出口检查</title>' }));
   await page.goto('/day-three.html#places');
   for (const [id, placeId] of [
-    ['place-maruo', 'ChIJg2XecbAbPzURbEAKwV4kbhs'],
-    ['place-access', 'ChIJXV2l1PsbPzURFVzqBrJtTP8'],
+    ['place-shrine-bus', 'ChIJXV2l1PsbPzURFVzqBrJtTP8'],
     ['place-miyazaki', 'ChIJk1CxxVy3ODURccuxu1hoxa8']
   ]) {
     const opened = page.waitForEvent('popup');
-    await page.locator(`#${id} .button-link`).click();
+    await page.locator(`#${id} .button-link[href*="query_place_id="]`).click();
     const popup = await opened;
     await popup.waitForLoadState('domcontentloaded');
     expect(new URL(popup.url()).searchParams.get('query_place_id')).toBe(placeId);
@@ -97,15 +96,15 @@ test('第三天断网单文件仍能查看交通、跨栏目深链和复制失�
   await page.locator('[data-copy]').first().click();
   await expect(page.locator('[data-copy-status]').first()).toContainText(/已复制|长按/);
   await page.locator('.bottom-nav a[href="#checklist"]').click();
-  await page.locator('[data-check="walking"]').check();
+  await page.locator('[data-check="community-bus"]').check();
   await expect(page.locator('[data-progress]')).toHaveText('1 / 9');
 });
 
-test('第三天320px正文放大仍可读四段交通与寄存信息', async ({ page }) => {
+test('第三天320px正文放大仍可读五段交通与寄存信息', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto('/day-three.html#transport');
   await page.addStyleTag({ content: '.travel-steps p, .stop-body, .place-card p { font-size: 28px; } .connection-table { font-size: 18px; }' });
-  for (const id of ['bus-ticket-guide', 'morning-bus', 'baggage-guide', 'walk-guide', 'farm-return', 'to-jr-station', 'to-miyazaki']) {
+  for (const id of ['bus-payment-guide', 'morning-shuttle', 'baggage-guide', 'community-bus-guide', 'farm-return', 'to-miyakonojo', 'to-miyazaki']) {
     await page.locator(`#${id}`).scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id).toBe(true);
   }
@@ -117,7 +116,7 @@ test('禁用JS后行程、交通、地点、清单均可阅读且原生折叠可
   await page.goto('http://127.0.0.1:4173/day-three.html');
   await page.locator('.bottom-nav a[href="#transport"]').click();
   await expect(page.locator('#baggage-guide .travel-steps')).toBeVisible();
-  await expect(page.locator('#to-miyazaki')).toContainText('雾岛14号');
+  await expect(page.locator('#to-miyazaki')).toContainText('6884M');
   await page.locator('.bottom-nav a[href="#places"]').click();
   await expect(page.locator('#place-baggage')).toBeVisible();
   await expect(page.locator('[data-copy]').first()).toBeHidden();
@@ -128,23 +127,32 @@ test('禁用JS后行程、交通、地点、清单均可阅读且原生折叠可
   await context.close();
 });
 
-test('手机购票提醒可跨栏定位，提前购票勾选刷新保留，离线仍能读候车步骤', async ({ page }) => {
+test('手机09:44候车指引可进入站点地图，离线可继续读都城换乘', async ({ page, context }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/day-three.html');
-  await page.locator('#ticket-reminder a[href="#bus-ticket-guide"]').click();
-  await expect(page.locator('#bus-ticket-guide')).toBeVisible();
-  await expect(page.locator('#bus-ticket-guide')).toContainText('08:58');
+  await page.locator('#stop-community a[href="#community-bus-guide"]').click();
+  await expect(page.locator('#community-bus-guide')).toBeVisible();
+  await page.locator('#community-bus-guide a[href="#place-shrine-bus"]').click();
+  await expect(page.locator('#place-shrine-bus')).toContainText('あかまつ荘');
+  await context.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>导航出口检查</title>' }));
+  for (const [id, query] of [['place-royal', '31.844507,130.873656'], ['place-miyakonojo', '31.736169,131.074720']]) {
+    const opened = page.waitForEvent('popup');
+    await page.locator(`#${id} [data-stop-map]`).click();
+    const popup = await opened;
+    await popup.waitForLoadState('domcontentloaded');
+    expect(new URL(popup.url()).searchParams.get('query')).toBe(query);
+    await popup.close();
+  }
   await page.locator('.bottom-nav a[href="#checklist"]').click();
-  await page.locator('[data-check="bus-ticket"]').check();
-  await expect(page.locator('[data-progress]')).toHaveText('1 / 9');
+  await page.locator('[data-check="community-bus"]').check();
   await page.reload();
-  await expect(page.locator('[data-check="bus-ticket"]')).toBeChecked();
-  await page.locator('#checklist a[href="#bus-ticket-guide"]').click();
-  await expect(page.locator('#bus-ticket-guide')).toBeVisible();
-  await page.context().setOffline(true);
-  await page.goto(new URL('../../dist/day-three.html#to-jr-station', import.meta.url).href);
-  await page.locator('#to-jr-station a[href="#place-access"]').click();
-  await expect(page.locator('#place-access')).toBeVisible();
-  await expect(page.locator('#place-access')).toContainText('あかまつ荘');
-  await expect(page.locator('#place-access')).toContainText('15:15');
+  await expect(page.locator('[data-check="community-bus"]')).toBeChecked();
+  await context.setOffline(true);
+  await page.goto(new URL('../../dist/day-three.html#community-bus-guide', import.meta.url).href);
+  await expect(page.locator('#community-bus-guide')).toContainText('环形广场');
+  await page.locator('#community-bus-guide a[href="#place-shrine-bus"]').click();
+  await expect(page.locator('#place-shrine-bus')).toBeVisible();
+  await page.goto(new URL('../../dist/day-three.html#to-miyazaki', import.meta.url).href);
+  await expect(page.locator('#to-miyazaki')).toContainText('68分钟');
+  await expect(page.locator('#to-miyazaki')).toContainText('6884M');
 });

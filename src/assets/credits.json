@@ -28,5 +28,14 @@
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
     "modifications": "缩放至宽 640px，转为 WebP（quality 68），移除 metadata；页面按版式裁切显示。"
+  },
+  {
+    "file": "day-three-shrine-bus-map.webp",
+    "url": "https://kirishimakankou.com/system/wp-content/uploads/2026/10/ed5cc81ee90254a97ae63f20890bc425.png",
+    "author": "霧島市観光案内所／霧島市観光協会",
+    "title": "霧島神宮周辺案内図",
+    "source": "https://kirishimakankou.com/2026/10/03/「お知らせ」霧島神宮からバスをご利用される皆/",
+    "license": "未标注开放许可，官方交通示意图引用并注明来源",
+    "modifications": "原图尺寸812×576，转为WebP quality 88；未改变图中标注。"
   }
 ]
