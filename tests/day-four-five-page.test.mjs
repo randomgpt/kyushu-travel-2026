@@ -95,7 +95,7 @@ test('第四天预约提醒可从行程进入，站名方向、车次及跨日�
 
 test('第五天保留08:45巴士、13:30船及夜神乐，并明确寄存与受付位置', async t => {
   const { doc } = await openPage(t, 'day-five');
-  assert.match(doc.querySelector('#nobeoka-bus').textContent, /08:25.*2号.*08:45.*10:14/s);
+  assert.match(doc.querySelector('#nobeoka-bus').textContent, /08:15.*2号.*08:45.*10:14/s);
   assert.match(doc.querySelector('#baggage-guide').textContent, /789-7.*500.*17:00/s);
   assert.match(doc.querySelector('#boat-guide').textContent, /第1御盐井.*受付.*13:30/s);
   assert.match(doc.querySelector('#boat-guide').textContent, /预约邮件/);
@@ -104,6 +104,24 @@ test('第五天保留08:45巴士、13:30船及夜神乐，并明确寄存与受�
   for (const id of ['place-nobeoka-bus', 'place-takachiho-bc', 'place-baggage', 'place-boat', 'place-shrine', 'place-kagura']) assert.ok(doc.getElementById(id), id);
   assert.equal(doc.querySelector('[rel="prev"]').getAttribute('href'), './day-four.html');
   assert.equal(doc.querySelector('[rel="next"]'), null);
+});
+
+test('第五天各栏统一08:15候车，交通与地点含JR出站走法且第四天提醒同步', async t => {
+  const { doc } = await openPage(t, 'day-five');
+  for (const panel of doc.querySelectorAll('[data-guide-panel]')) {
+    assert.match(panel.textContent, /08:15/, panel.dataset.guidePanel);
+    assert.doesNotMatch(panel.textContent, /08:25|提前20分钟候车/, panel.dataset.guidePanel);
+  }
+  for (const id of ['nobeoka-bus', 'place-nobeoka-bus']) {
+    const section = doc.getElementById(id);
+    assert.match(section.textContent, /西口.*Encross.*北侧.*2号/s, id);
+    assert.match(section.textContent, /2—3分钟.*5分钟/s, id);
+    assert.ok(section.querySelector('a[href="https://www.miyakoh.co.jp/rosen/noriba/nobeoka.html"]'), id);
+  }
+  assert.match(doc.querySelector('#stop-bus').textContent, /07:30.*08:00.*08:10.*08:15/s);
+  const dayFour = await openPage(t, 'day-four');
+  assert.match(dayFour.doc.querySelector('#to-nobeoka').textContent, /明早08:15/);
+  assert.doesNotMatch(dayFour.doc.body.textContent, /08:25/);
 });
 
 test('第四天海岸两站按北返顺序可逐段导航，并保留JR取箱与指定席衔接', async t => {

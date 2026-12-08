@@ -54,6 +54,24 @@ for (const file of ['day-four', 'day-five']) {
   });
 }
 
+test('第五天手机候车入口可往返，出站指引可见且08:15时间贯穿各栏', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/day-five.html#nobeoka-bus');
+  await expect(page.locator('#nobeoka-bus')).toContainText('08:15');
+  await expect(page.locator('#nobeoka-bus')).toContainText('西口');
+  await page.locator('#nobeoka-bus a[href="#place-nobeoka-bus"]').click();
+  await expect(page.locator('#place-nobeoka-bus')).toBeVisible();
+  await expect(page.locator('#place-nobeoka-bus')).toContainText('Encross');
+  await expect(page.locator('#place-nobeoka-bus')).toContainText('北侧');
+  await page.locator('#place-nobeoka-bus a[href="#nobeoka-bus"]').click();
+  await expect(page.locator('#nobeoka-bus')).toBeVisible();
+  for (const panel of ['itinerary', 'transport', 'places', 'checklist']) {
+    await page.locator(`.bottom-nav a[href="#${panel}"]`).click();
+    await expect(page.locator(`[data-guide-panel="${panel}"]`)).toContainText('08:15');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});
+
 test('总览到第四第五天，再返回第三天，清单互不污染', async ({ page }) => {
   await page.goto('/overview.html');
   await page.locator('.guide-card[href="./day-four.html"]').click();
