@@ -92,6 +92,55 @@ test('第四天海岸步骤、四个地点入口及步行导航在手机上可�
   await page.goto('/day-four.html#place-horikiri-bus');
   await page.locator('#place-horikiri-bus a[href="#horikiri-aoshima"]').click();
   await expect(page.locator('#horikiri-aoshima')).toBeVisible();
-  await expect(page.locator('#horikiri-aoshima')).toContainText('15:55');
+  await expect(page.locator('#horikiri-aoshima')).toContainText('17:00');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('第四天上午JR换乘和青岛南下巴士在手机上可逐段找到地点', async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.route('https://www.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<title>地图出口验证</title>' }));
+  await page.goto('/day-four.html#morning-jr');
+  await expect(page.locator('#morning-jr')).toContainText('22分钟');
+  await page.locator('#morning-jr a[href="#place-minami-miyazaki-station"]').click();
+  const card = page.locator('#place-minami-miyazaki-station');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('09:38');
+  const opened = page.waitForEvent('popup');
+  await card.locator('[data-map]').click();
+  const popup = await opened;
+  await popup.waitForLoadState('domcontentloaded');
+  expect(new URL(popup.url()).searchParams.get('query')).toContain('南宮崎駅');
+  await popup.close();
+  await card.locator('a[href="#morning-jr"]').click();
+  await page.locator('.bottom-nav a[href="#itinerary"]').click();
+  await page.locator('#stop-aoshima a[href="#aoshima-udo"]').click();
+  await expect(page.locator('#aoshima-udo')).toContainText('12:03');
+  await page.locator('#aoshima-udo a[href="#place-aoshima-bus"]').click();
+  await expect(page.locator('#place-aoshima-bus')).toContainText('日南・飫肥');
+  await expect(page.locator('#place-aoshima-bus')).toContainText('17:06');
+  await page.locator('#place-aoshima-bus a[href="#horikiri-aoshima"]').click();
+  await expect(page.locator('#horikiri-aoshima')).toContainText('不再安排傍晚青岛游览');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('第四天旧候车勾选不误完成新安排，离线刷新保留新清单', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('day-four-test-initialized')) {
+      localStorage.setItem('kyushu-2026-12-09:v1', '{"version":1,"checked":["pass","return-bus","walking","reservation","baggage"]}');
+      localStorage.setItem('day-four-test-initialized', 'true');
+    }
+  });
+  await page.goto('/day-four.html#checklist');
+  await expect(page.locator('[data-progress]')).toHaveText('2 / 8');
+  await expect(page.locator('[data-check="jr-route"]')).not.toBeChecked();
+  await expect(page.locator('[data-check="return-bus-afternoon"]')).not.toBeChecked();
+  await page.locator('[data-check="return-bus-afternoon"]').check();
+  await page.reload();
+  await expect(page.locator('[data-progress]')).toHaveText('3 / 8');
+  await context.setOffline(true);
+  await page.goto(new URL('../../dist/day-four.html#morning-jr', import.meta.url).href);
+  await expect(page.locator('#morning-jr')).toContainText('09:13');
+  await page.locator('#morning-jr a[href="#place-minami-miyazaki-station"]').click();
+  await expect(page.locator('#place-minami-miyazaki-station')).toBeVisible();
 });
